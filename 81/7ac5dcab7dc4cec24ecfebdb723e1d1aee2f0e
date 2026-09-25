@@ -1,0 +1,212 @@
+aidlc-docs/CRB-11774-balance-discrepancy/inception/requirements/requirements.md
+  s_8591c152e18cd0::t_4e614a7e644dc3 1-258
+.gitignore
+  s_8591c152e18cd0::t_2c32a088c5f7ba 1-15,17-22,29-37
+  s_8591c152e18cd0::t_3ea7d3c90d511f 23-28,38-47
+RePIT-AIDLC-CRB-11774-E1/RePIT-AIDLC-CRB-11774-E1.md
+  s_35ec8aed7cb676::t_f90d54df985325 4,186-188,190,449-450,458-461
+  s_35ec8aed7cb676::t_1f2329891e124c 161,163-167,180
+  s_8591c152e18cd0::t_4e614a7e644dc3 7,141,189,229,238,280,294,348,368,394-395,440
+  s_35ec8aed7cb676::t_5ef9bbcbb3bcd6 8,12-13,15-24,26-27,30-34,36,39-43,48-60,62-65,74-81,84-105,107-114,119-121,125-129,133-139,142-148,157,160,168-172,182-185,191-201,203-204,206-227,230-237,239-279,281-282,285-292,295-347,349,398,405-406,408-414,416-419,446-448,451-457
+  s_35ec8aed7cb676::t_18ece904268a5d 140,149-156,158-159,162,173-179,181
+  s_35ec8aed7cb676::t_bf3f506319bd82 228,293
+  s_35ec8aed7cb676::t_7567ed023360d9 37-38,66-72,350-367,369-393,396-397,399-404,415,420-421,439
+  s_35ec8aed7cb676::t_1a5e5b02e0e95d 1-3,5-6,9-11,14,25,28-29,35,44-47,61,73,82-83,106,115-118,122-124,130-132,202,205,283-284,407,422-429,431-438,441-445
+  s_35ec8aed7cb676::t_0a0bec01a94cef 430
+aidlc-docs/CCD-1406-duplicate-class-assignment/aidlc-state.md
+  s_8591c152e18cd0::t_4e614a7e644dc3 1-160
+aidlc-docs/knowledge-base/decisions/CRB-11774-balance-discrepancy.md
+  s_8591c152e18cd0::t_4e614a7e644dc3 1-58
+aidlc-docs/CCD-502-discount-schedule-register/aidlc-state.md
+  s_8591c152e18cd0::t_4e614a7e644dc3 1-54
+aidlc-docs/knowledge-base/flows/inventory-bulk-import.md
+  s_35ec8aed7cb676::t_12ac8aa2546932 1-8,10-66
+  s_8591c152e18cd0::t_4e614a7e644dc3 9,67
+aidlc-docs/CCD-10-vouchers-as-inventory/inception/requirements/requirement-verification-questions.md
+  s_8591c152e18cd0::t_f606cd1e517dfa 1-167
+aidlc-docs/knowledge-base/business-logic/combo-pricing.md
+  s_8591c152e18cd0::t_4e614a7e644dc3 10
+  s_35ec8aed7cb676::t_15f2c58dc944e2 1-9,11-62
+.claude/settings.json
+  s_8591c152e18cd0::t_57fd885a7ceac7 9,20
+aidlc-docs/CCD-10-vouchers-as-inventory/audit.md
+  s_8591c152e18cd0::t_4e614a7e644dc3 1-48
+aidlc-docs/knowledge-base/decisions/CCD-1406-duplicate-class-assignment.md
+  s_8591c152e18cd0::t_4e614a7e644dc3 1-80
+aidlc-docs/CCD-20-tax-inclusive-inventory/audit.md
+  s_8591c152e18cd0::t_4e614a7e644dc3 1-73
+.claude/looper-version
+  s_8591c152e18cd0::t_bc34a8fb9c1102 1
+RePIT-AIDLC-CCD-1406-duplicate-class-assignment-E1/RePIT-AIDLC-CCD-1406-duplicate-class-assignment-E1.md
+  s_8591c152e18cd0::t_4e614a7e644dc3 1-265
+aidlc-docs/CCD-502-discount-schedule-register/audit.md
+  s_8591c152e18cd0::t_4e614a7e644dc3 1-146
+aidlc-docs/knowledge-base/flows/discount-availability.md
+  s_8591c152e18cd0::t_4e614a7e644dc3 17,66
+  s_7397247343bd45::t_0e4089242de6fa 46-47
+  s_7397247343bd45::t_d2bb52b3018752 1-16,18-45,48-65
+aidlc-docs/CCD-9-split-checks-option/audit.md
+  s_8591c152e18cd0::t_4e614a7e644dc3 1-86
+.claude/commands/looper-plan.md
+  s_8591c152e18cd0::t_bc34a8fb9c1102 5,195,236,335,338-340,342,345-346,726,771
+aidlc-docs/CCD-1406-duplicate-class-assignment/audit.md
+  s_8591c152e18cd0::t_4e614a7e644dc3 1-317
+aidlc-docs/CRB-11774-balance-discrepancy/inception/plans/execution-plan.md
+  s_8591c152e18cd0::t_4e614a7e644dc3 1-288
+.claude/commands/looper-implement.md
+  s_8591c152e18cd0::t_bc34a8fb9c1102 5,289
+.claude/commands/looper-initialize.md
+  s_8591c152e18cd0::t_bc34a8fb9c1102 5
+aidlc-docs/knowledge-base/business-logic/discounts.md
+  s_7397247343bd45::t_c9aed631468bcb 1-9,11-47
+  s_8591c152e18cd0::t_4e614a7e644dc3 10
+aidlc-docs/CCD-9-split-checks-option/aidlc-state.md
+  s_8591c152e18cd0::t_4e614a7e644dc3 1-112
+aidlc-docs/CCD-10-vouchers-as-inventory/aidlc-state.md
+  s_8591c152e18cd0::t_4e614a7e644dc3 1-30
+bridge-docs/bridge-config.md
+  s_18d5b40b50333f::t_e415f6b2c8366c 225-230,232-240,246-254
+  s_8591c152e18cd0::t_4e614a7e644dc3 28,35,45,47-49,62,69,79-83,95,102,110,112,129,135,142,145,154,156-158,164-168,179,186-187,189,198-202,213,224,231,241-245
+  s_35ec8aed7cb676::t_1f64a8f63afc5d 63-68,70-78,84-94,96-101,103-109,111,113-128,130-134,136-141,144,146-153,155,159-163,169-178,180-185,188,190-197,203-212,214-223,282-285
+  s_35ec8aed7cb676::t_e8a787d8e8964c 143
+aidlc-docs/knowledge-base/business-logic/membership.md
+  s_5739ba85020577::t_c751d649369162 51,53-54,56-94
+  s_5739ba85020577::t_2bdc495fdf9d7a 23-27
+  s_8591c152e18cd0::t_4e614a7e644dc3 9-11,29,35,43,55,97
+  s_5739ba85020577::t_75f1c80ef348bf 1-8,12-22,28,30-34,36,45-50,52,95-96
+  s_5739ba85020577::t_50f70e6d8af23a 37-42,44
+aidlc-docs/knowledge-base/index.md
+  s_5739ba85020577::t_6ece99ff6fe5e0 26
+  s_5739ba85020577::t_7381d1cc5c0e8c 4
+  s_8591c152e18cd0::t_4e614a7e644dc3 32-33,53
+  s_5739ba85020577::t_0e8ffc1beacc56 54-55
+  s_5739ba85020577::t_9fb437237b9516 18
+  s_35ec8aed7cb676::t_905bf76fc77486 17,25,30-31
+  s_5739ba85020577::t_5dea9fde506cdd 49-52
+  s_7397247343bd45::t_cf94652b501370 1-3,6-16,19-24,27-29,34-44
+  s_35ec8aed7cb676::t_db5b81651f1bda 45-48
+  s_8591c152e18cd0::t_061b8774c2d00a 5
+aidlc-docs/knowledge-base/flows/customer-class-assignment.md
+  s_5739ba85020577::t_6388a3ac73529d 1-12,14-40,42,49-60
+  s_8591c152e18cd0::t_4e614a7e644dc3 13,41
+  s_5739ba85020577::t_f95be30f2590a8 43-48
+aidlc-docs/CRB-11774-balance-discrepancy/aidlc-state.md
+  s_8591c152e18cd0::t_4e614a7e644dc3 1-124
+.claude/commands/looper-setup.md
+  s_8591c152e18cd0::t_bc34a8fb9c1102 5
+CLAUDE.md
+  s_8591c152e18cd0::t_6b00db116ab9c3 111,113-130,143-156
+aidlc-docs/CRB-11774-balance-discrepancy/audit.md
+  s_8591c152e18cd0::t_4e614a7e644dc3 1-203
+aidlc-docs/CRB-11774-balance-discrepancy/inception/plans/application-design-plan.md
+  s_35ec8aed7cb676::t_462784ed0ba131 1-96
+aidlc-docs/CRB-11774-balance-discrepancy/inception/plans/unit-of-work-plan.md
+  s_35ec8aed7cb676::t_c6b8a28f908a57 1-126
+aidlc-docs/CRB-11774-balance-discrepancy/inception/units-generation/combo-integrity-detection.sql
+  s_5739ba85020577::t_8ce88c6bdae7c0 1-140
+aidlc-docs/CCD-1406-duplicate-class-assignment/inception/plans/execution-plan.md
+  s_5739ba85020577::t_1b0babeaf7e91a 1-271
+aidlc-docs/CCD-1406-duplicate-class-assignment/inception/requirements/requirement-clarification-questions.md
+  s_5739ba85020577::t_9c4224ddd9b344 1-104
+aidlc-docs/CCD-1406-duplicate-class-assignment/inception/requirements/requirement-verification-questions.md
+  s_5739ba85020577::t_86161dd5acf39c 1-161
+aidlc-docs/CCD-1406-duplicate-class-assignment/inception/requirements/requirements.md
+  s_5739ba85020577::t_bf660d075a7121 1-284
+aidlc-docs/CCD-1406-duplicate-class-assignment/inception/requirements/root-cause-analysis.md
+  s_5739ba85020577::t_34558f8b805441 1-336
+aidlc-docs/CCD-502-discount-schedule-register/inception/requirements/requirement-verification-questions.md
+  s_7397247343bd45::t_55f948b01c41d8 1-192
+aidlc-docs/CCD-502-discount-schedule-register/inception/requirements/requirements-clarification-questions.md
+  s_7397247343bd45::t_f83f0a7ce8020d 1-85
+aidlc-docs/CCD-502-discount-schedule-register/inception/requirements/requirements.md
+  s_7397247343bd45::t_f01d8b6e244c6d 1-409
+aidlc-docs/CCD-502-discount-schedule-register/inception/requirements/risk-decisions.md
+  s_7397247343bd45::t_2c5587133205b2 1-132
+aidlc-docs/CCD-502-discount-schedule-register/inception/requirements/root-cause-analysis.md
+  s_7397247343bd45::t_b2826e00ecd07e 1-112
+aidlc-docs/CCD-9-split-checks-option/review/fractional-quantity-review-2026-09-18.md
+  s_7964ba74fed05d::t_f637c833d93b59 1-339
+aidlc-docs/CRB-11774-balance-discrepancy/inception/application-design/application-design.md
+  s_35ec8aed7cb676::t_5dde5ea1094139 1-124
+aidlc-docs/CRB-11774-balance-discrepancy/inception/application-design/component-dependency.md
+  s_35ec8aed7cb676::t_5743130891316a 1-148
+aidlc-docs/CRB-11774-balance-discrepancy/inception/application-design/component-methods.md
+  s_35ec8aed7cb676::t_58f48020075655 1-150
+aidlc-docs/CRB-11774-balance-discrepancy/inception/application-design/components.md
+  s_35ec8aed7cb676::t_58d50eec6d2132 1-98
+aidlc-docs/CRB-11774-balance-discrepancy/inception/application-design/services.md
+  s_35ec8aed7cb676::t_b7b3f8fe1e4e02 1-134
+aidlc-docs/CRB-11774-balance-discrepancy/inception/requirements/requirement-verification-followup-questions.md
+  s_35ec8aed7cb676::t_07101428dca499 1-46
+aidlc-docs/CRB-11774-balance-discrepancy/inception/requirements/requirement-verification-questions.md
+  s_35ec8aed7cb676::t_9a620f28890f84 1-239
+aidlc-docs/CRB-11774-balance-discrepancy/inception/units-generation/combo-integrity-remediation.sql
+  s_35ec8aed7cb676::t_0a218f4b431c81 1-287
+aidlc-docs/CRB-11774-balance-discrepancy/inception/units-generation/unit-of-work-dependency.md
+  s_35ec8aed7cb676::t_5a7d4f9874aaac 1-114
+aidlc-docs/CRB-11774-balance-discrepancy/inception/units-generation/unit-of-work-story-map.md
+  s_35ec8aed7cb676::t_39f76d5d4580a1 1-88
+aidlc-docs/CRB-11774-balance-discrepancy/inception/units-generation/unit-of-work.md
+  s_35ec8aed7cb676::t_c38f344b4d72a7 1-172
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "817ac5dcab7dc4cec24ecfebdb723e1d1aee2f0e",
+  "prompts": {},
+  "humans": {
+    "h_104014ee6b2ca4": {
+      "author": "Pravin Narkhede <pravin.narkhede@definelabs.com>"
+    }
+  },
+  "sessions": {
+    "s_18d5b40b50333f": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "cbbf8c94-30a4-439f-bd4e-8c38b2b6d9c4",
+        "model": "claude-sonnet-5"
+      },
+      "human_author": "Pravin Narkhede <pravin.narkhede@definelabs.com>"
+    },
+    "s_35ec8aed7cb676": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8edf57dc-4fab-48a5-befb-2ab71c5bd98c",
+        "model": "claude-opus-5"
+      },
+      "human_author": "Pravin Narkhede <pravin.narkhede@definelabs.com>"
+    },
+    "s_5739ba85020577": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "9bfacdc5-1b70-48ff-94e2-96136983780b",
+        "model": "claude-opus-5"
+      },
+      "human_author": "Pravin Narkhede <pravin.narkhede@definelabs.com>"
+    },
+    "s_7397247343bd45": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "57328c1d-f0a7-494f-8641-8d34bf9b647e",
+        "model": "claude-opus-5"
+      },
+      "human_author": "Pravin Narkhede <pravin.narkhede@definelabs.com>"
+    },
+    "s_7964ba74fed05d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "676cf822-4da7-47da-918c-14dbdee9204c",
+        "model": "unknown"
+      },
+      "human_author": "Pravin Narkhede <pravin.narkhede@definelabs.com>"
+    },
+    "s_8591c152e18cd0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "b72ba6cb-e00b-4d6f-b56c-18bf0aaff923",
+        "model": "claude-opus-5"
+      },
+      "human_author": "Pravin Narkhede <pravin.narkhede@definelabs.com>"
+    }
+  }
+}
