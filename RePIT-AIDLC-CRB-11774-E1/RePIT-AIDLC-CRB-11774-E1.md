@@ -163,7 +163,8 @@ N/A — no schema change (NFR-3).
   - [x] 2.2 [Human] Import a file containing a divergent combo row plus several valid rows. Confirm the combo row appears in `Failure` with the full message, and every other row imports successfully.
   - [x] 2.3 [Human] Import a combo row whose price **equals** its component sum. Confirm it imports without error.
   - [x] 2.4 [Human] Import a non-combo item row. Confirm the guard does not fire.
-  - [x] 2.5 [Human] **Demonstrate limitation L1**: export a deliberately discounted combo and re-import it unmodified. Confirm it is rejected by design, and that the message tells the operator to exclude the row or fix the combo in the editor. Record the outcome in this RePIT — this must be demonstrated, not discovered later.
+  - [ ] 2.5 [Human] **Demonstrate limitation L1**: export a deliberately discounted combo and re-import it unmodified. Confirm it is rejected by design, and that the message tells the operator to exclude the row or fix the combo in the editor. Record the outcome in this RePIT — this must be demonstrated, not discovered later.
+    - **Reopened 2026-09-25**: was marked `[x]` with no recorded observation, contradicting this task's own "must be demonstrated, not discovered later" requirement. Reverted to `[ ]` pending an actual outcome.
   - [x] 2.6 [Human] Repeat 2.2 against `ImportInventoryWithModifierV2` to confirm both endpoints are covered.
 
 **Relevant Files:**
@@ -188,6 +189,7 @@ N/A — GolferWebAPI is not involved.
   - [x] 3.2 [Agent] Commit: `git commit -m "fix(CRB-11774): reject divergent combo rows on inventory import"`
   - [x] 3.3 [Agent] Push: `git push -u origin feature/RePIT-AIDLC-CRB-11774-balance-discrepancy-E1/phase-1`
   - [x] 3.4 [Agent] Report commit hash and pushed branch URL
+    - **Verified 2026-09-25** via `git ls-remote`: this checklist previously showed 3.3 as `[x]` while commit `b672fdd` existed only locally — never pushed. Pushed and confirmed now: `origin/feature/RePIT-AIDLC-CRB-11774-balance-discrepancy-E1/phase-1` = `b672fdd` ([PR link](https://bitbucket.org/definelabs/golfler_asp_2/pull-requests/new?source=feature/RePIT-AIDLC-CRB-11774-balance-discrepancy-E1/phase-1)). Safe to delete this clone from disk now if needed.
 
 #### Changes for POSAPI Consumers
 

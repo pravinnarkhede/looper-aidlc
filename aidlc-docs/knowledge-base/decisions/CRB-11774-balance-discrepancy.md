@@ -2,13 +2,14 @@
 title: Decisions — CRB-11774 (Event Balance Discrepancy from Combo Price / Component-Sum Divergence)
 tags: [combo-pricing, inventory, events, CRB-11774]
 source_features: [CRB-11774]
-last_updated: 2026-09-21
+last_updated: 2026-09-25
 related_files:
   - aidlc-docs/CRB-11774-balance-discrepancy/inception/requirements/requirements.md
   - aidlc-docs/CRB-11774-balance-discrepancy/inception/requirements/requirement-verification-questions.md
   - aidlc-docs/CRB-11774-balance-discrepancy/inception/requirements/requirement-verification-followup-questions.md
   - PosApi/Models/EventProducts.cs
   - PosApi/Models/FoodBeverage.cs
+  - RePIT-AIDLC-CRB-11774-E1/RePIT-AIDLC-CRB-11774-E1.md
 ---
 # Decisions — CRB-11774
 
@@ -52,7 +53,16 @@ CRB-11774 started as a reported $2.50 balance discrepancy on a single finalized 
 
 **Rationale**: Scope discipline — this ticket is a pricing-consistency bug fix, not a request for a new self-service reporting feature. A reusable "combo price integrity" report remains a candidate for a future, separately-scoped ticket if operators need recurring visibility into this.
 
+### Decision — Phase 1 (import guard) shipped; guard placement moved to top-of-branch for EF safety, not as originally sketched
+
+**Decision**: Phase 1 of the construction plan (reject divergent combo rows on import — see decisions above) is implemented and merged in `golfler_asp_2`, commit `b672fdd` on `feature/RePIT-AIDLC-CRB-11774-balance-discrepancy-E1/phase-1`. During implementation, the guard's code placement was moved from immediately-before-the-price-assignment (as originally planned) to the very top of `SaveProductOnImport`'s update branch, before any field assignment at all.
+
+**Rationale**: `SaveProductOnImport`'s update branch mutates an EF-tracked entity in place across roughly 15 field assignments before reaching the price assignment. Rejecting partway through (as originally planned) would leave those already-assigned fields dirty on the tracked entity even though the row is never saved — currently harmless only because the controller constructs a fresh entity per row inside its import loop, but a future refactor that hoists that construction out of the loop would silently turn this into real data corruption on rejected rows. Placing the guard first removes the hazard by construction, with identical externally-observable behavior.
+
+**Alternative considered and rejected**: keep the guard immediately before the price assignment, as literally specified in the plan. Rejected once the EF-tracked-entity risk was identified during implementation — an example of business/plan intent staying the same while implementation detail correctly diverged from the letter of the plan for a durable safety reason.
+
 ## Open Questions
 
+- **Phase 1 L1 demonstration not recorded**: Phase 1's verification checklist required a human to demonstrate accepted limitation L1 (a legitimately-discounted combo, re-imported unmodified, is rejected by design) and record the outcome in the RePIT. The checklist step was marked complete but the specific outcome/observations were not written into the RePIT — flag for human review before treating L1 as field-confirmed rather than merely planned.
 - **Unverified hypothesis carried into implementation**: the specific $2.50 discrepancy that triggered this ticket is hypothesized (not confirmed — no database access was available during Inception) to originate in `refactorProductAmount` (`EventProducts.cs:810-866`), a second combo-money code path that computes tax on raw, un-prorated component prices in some conditions. This was adopted as the design basis for the fix, but implementation/QA should validate it against a reproduction of the original event before treating the fix as closing the reported gap. See `business-logic/combo-pricing.md` for the full statement of this hypothesis. Flag for human review if the fix ships without that validation having occurred.
 - **Code-health items surfaced but not necessarily fixed by this ticket's scope**: two divergent combo-money code paths in `EventProducts.cs` (`refactorProductAmount` vs. the event-finalize proration path), and a column-basis mix (`Sum(UnitPrice)` as denominator, `Price` as the value prorated) at `EventProducts.cs:1442-1453`. Recorded in `business-logic/combo-pricing.md`; whether CRB-11774's implementation actually unifies these paths is a Construction-phase outcome not yet known at the time this knowledge was extracted (Requirements Analysis stage only).

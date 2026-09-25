@@ -80,6 +80,22 @@ Update this file whenever a feature is created or its unit status changes.
 
 **To resume on another machine**: pull the relevant branches (`aidlc-docs/{feature-name}` from `aidlc-docs`, `aidlc-docs/knowledge-base` from the same repo, and/or `repits/{repit-folder-name}` from `looper-code`), place each folder at the workspace root under its original name (`aidlc-docs\{feature-name}\`, `aidlc-docs\knowledge-base\`), then re-clone the project repos listed in `construction\repo-setup.md` (Path A) or the RePIT's repo list (Path B) as siblings — same as Repo Setup / Step 1 of the Bridge Handoff Protocol describe for a fresh run.
 
+### Reclaiming disk: deleting a task-workspace repo clone locally (same machine)
+
+Project repo clones inside a task workspace (`AIDLC-{feature-name}\{repo}\`, `RePIT-AIDLC-{feature-name}-E1\{repo}\`) are disposable **once every commit in them is verifiably on the remote** — the RePIT and `bridge-docs\bridge-config.md` already record which branch to re-clone, so the clone itself carries no information that isn't reconstructible. This lets many tickets be worked in parallel without the clones filling the disk — delete finished ones, re-clone on resume.
+
+**Never delete a clone on the strength of a RePIT checklist `[x]` alone.** A checked "Push" task is the agent's claim, not a verified fact — it can be wrong (a push step can be marked done and never actually reach the remote). Before deleting `<task-workspace>\{repo}\`, verify directly against the remote, per repo:
+```
+git -C <task-workspace>\{repo} status --porcelain          # must be empty — no uncommitted changes
+git -C <task-workspace>\{repo} rev-parse HEAD               # local HEAD
+git -C <task-workspace>\{repo} ls-remote origin refs/heads/<branch>   # remote HEAD for that branch
+```
+Delete only if `status --porcelain` is empty **and** the local and remote HEAD hashes match, for every branch created in that clone during this task (a multi-phase RePIT may have chained branches — check each one, not just the latest). If they don't match, push first (confirm with the user — pushing is a shared-system action, per above) and re-verify before deleting.
+
+When a step in a RePIT or Path A code-generation plan checks off a push as complete, record the **verified** remote commit hash next to it (e.g. `pushed to origin, verified b672fdd`), not just the checkbox — so a later reader can tell "claimed pushed" from "confirmed on remote" without re-running `ls-remote`. Do the same in `bridge-docs\bridge-config.md`'s `Branch(es)` column once a unit's/phase's status moves to Complete.
+
+**To resume a ticket whose clone was deleted**: read the branch name from the RePIT's phase-0 branch-creation task (or `bridge-docs\bridge-config.md`'s `Branch(es)` column for that unit), re-clone the repo into the task workspace, `git checkout <branch>`, and continue from the next unchecked task in the RePIT — identical in effect to resuming on another machine, just without needing to fetch AIDLC docs (they were never deleted; only the repo clone was).
+
 ---
 
 ## MANDATORY: Feature Context

@@ -2,7 +2,7 @@
 title: Combo Inventory Item Pricing Model
 tags: [combo-pricing, inventory, events, pos, CRB-11774]
 source_features: [CRB-11774]
-last_updated: 2026-09-21
+last_updated: 2026-09-25
 related_files:
   - PosApi/Models/EventProducts.cs
   - PosApi/Models/FoodBeverage.cs
@@ -29,6 +29,8 @@ A COMBO is an inventory item (`GF_CourseFoodItemDetail.InventoryType == "COMBO"`
 ### Combo price may legitimately diverge from the component sum (deliberate discount)
 
 **This is the core domain decision, not an assumption.** A combo priced below the sum of its components (e.g. sell $18.25 worth of individual food items as a $17.25 combo) is an intentional discount pattern, permanently valid, and not something the system should "correct" by rewriting master data. Components keep their own standalone prices in `GF_InventoryComboDetail`; only the combo's own headline price reflects the discount. Any code or process that treats this divergence as corrupt data and tries to force equality is working against the domain model, not fixing it.
+
+**Enforcement at the import boundary**: as of CRB-11774 Phase 1, bulk inventory import now rejects any COMBO row whose price does not equal its current component sum, regardless of whether the import is trying to change that price — see `flows/inventory-bulk-import.md` for the full rule and implementation. This closes off import as a channel for creating *new* divergences; it does not change the domain rule above that an existing divergence can be a legitimate, intentional discount.
 
 ### Combo discount allocation (proration) rule
 

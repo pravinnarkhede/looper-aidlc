@@ -161,7 +161,7 @@ Each feature has its own subfolder under `aidlc-docs\{feature-name}\` and its ow
 
 | # | AIDLC Unit | RePIT Phase | Repos | Status | Branch(es) |
 |---|-----------|------------|-------|--------|------------|
-| 1 | U1 — Import rejection of divergent combo rows (N-1) | Phase 1 | golfler_asp_2 | Planned | `feature/RePIT-AIDLC-CRB-11774-balance-discrepancy-E1/phase-1` *(not yet created)* |
+| 1 | U1 — Import rejection of divergent combo rows (N-1) | Phase 1 | golfler_asp_2 | Complete | `feature/RePIT-AIDLC-CRB-11774-balance-discrepancy-E1/phase-1` @ `b672fdd` ✅ verified on origin 2026-09-25 |
 | 2 | U2 — Re-cost unclosed events on price change (N-2) | Phase 2 | golfler_asp_2 | Planned | `feature/RePIT-AIDLC-CRB-11774-balance-discrepancy-E1/phase-2` *(not yet created)* |
 | 3 | U3 — Combo money correction (N-3 + N-4) | Phase 3 | golfler_asp_2 | Planned — **GATED** by hypothesis validation | `feature/RePIT-AIDLC-CRB-11774-balance-discrepancy-E1/phase-3` *(not yet created)* |
 

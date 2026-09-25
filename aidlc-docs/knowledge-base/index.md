@@ -2,7 +2,7 @@
 title: Knowledge Base Index
 tags: [index]
 source_features: [CCD-502, CRB-11774, CCD-1406]
-last_updated: 2026-09-21
+last_updated: 2026-09-25
 related_files: []
 ---
 # Knowledge Base Index
@@ -29,7 +29,7 @@ This is the shared, cross-feature knowledge base for durable business rules, dom
 
 | File | Feature | Summary |
 |---|---|---|
-| [decisions/CRB-11774-balance-discrepancy.md](decisions/CRB-11774-balance-discrepancy.md) | CRB-11774 | Combo price/component-sum divergence is a legitimate discount, not corrupt data; bulk import rejection is state-based (accepted limitation: discounted combos can never be bulk-imported again); no retroactive correction of finalized events; detection delivered as one-off SQL, not a shipped report |
+| [decisions/CRB-11774-balance-discrepancy.md](decisions/CRB-11774-balance-discrepancy.md) | CRB-11774 | Combo price/component-sum divergence is a legitimate discount, not corrupt data; bulk import rejection is state-based (accepted limitation: discounted combos can never be bulk-imported again); no retroactive correction of finalized events; detection delivered as one-off SQL, not a shipped report; Phase 1 import guard shipped (`golfler_asp_2` `b672fdd`), guard placement moved to top-of-branch for EF dirty-entity safety |
 | [decisions/CCD-1406-duplicate-class-assignment.md](decisions/CCD-1406-duplicate-class-assignment.md) | CCD-1406 | Root-cause findings: CCD-1361 and CCD-1406 are the same request-scoped-validation defect at single-request vs. cross-request scope; stale-client-ID after save is a recurring POS ViewModel hazard. Approved fix scope: server-only fix in `AddClassTypes` (`golfler_asp_2` only); duplicate = same CustomerId+ClassTypeId+EffectiveDate on an active row; reject whole request via existing `Response` envelope; explicitly excludes data cleanup, a recurring report, the POS client stale-ID fix, and any DB unique constraint; accepted trade-off is a repeating client-side error for double-saves on stale screens; residual concurrent-race risk accepted (observed incident was sequential, 14s apart) |
 
 ## Glossary
@@ -46,6 +46,7 @@ This is the shared, cross-feature knowledge base for durable business rules, dom
 | **Combo discount** | The gap between a combo's headline price and the sum of its components' standalone prices, when the combo is priced lower. A legitimate, intentional, permanent pricing pattern — not corrupt data. |
 | **Combo discount allocation / proration** | The rule for spreading a combo's discount across its components: proportional to component price, components ordered ascending by price, last component absorbs the rounding remainder so allocated amounts sum exactly to the combo price. `MidpointRounding.AwayFromZero` at 2 dp. |
 | **State-based vs. delta-based validation** | Two strategies for rejecting an import row: state-based rejects based on the record's *current* condition regardless of what the import is trying to do; delta-based rejects only when the import is *attempting to change* a value. CRB-11774 chose state-based for combo price/component-sum divergence during bulk import. |
+| **Dirty-tracked-entity leak hazard** | A hazard pattern in EF-tracked update flows: if a method assigns several fields onto a tracked entity before a validation check that can reject the row, a rejected row can leave "dirty" (unsaved but assigned-in-memory) field values on the tracked entity. Safe only if the entity instance is guaranteed to be discarded/re-created per operation; unsafe the moment that lifetime assumption changes (e.g. an entity gets hoisted out of a loop and reused). Mitigation: place validation/rejection checks before any field assignment on the tracked entity, not interspersed with them. Identified in `PosApi/Models/FoodBeverage.cs`'s `SaveProductOnImport` during CRB-11774 Phase 1 — see `flows/inventory-bulk-import.md`. |
 | **`GF_CustomerClassType`** | The database table holding a customer's membership class assignments (`CustomerId`, `ClassTypeId`, status, effective/expiry dates). Written by `PosApi`'s `AddClassTypes` endpoint. |
 | **`GF_MembershipRecurringBillingItem`** | The recurring billing line paired 1:1 with a `GF_CustomerClassType` insert — created together, so a duplicate class assignment also produces a duplicate billing item. |
 | **`AddClassTypes` (`CustomerClassType/AddClassTypes`)** | Shared `PosApi` endpoint (`golfler_asp_2`) for assigning/updating a customer's membership classes. Reachable from the WPF POS app (`golfler_pos_2`), `sgs-cts-angular`, and `cc_membership_portal` — a validation gap here affects every calling client, not just one. |

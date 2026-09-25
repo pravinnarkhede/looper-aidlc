@@ -2,11 +2,12 @@
 title: Inventory Bulk Import Flow (Combo Handling)
 tags: [inventory, bulk-import, combo-pricing, pos, CRB-11774]
 source_features: [CRB-11774]
-last_updated: 2026-09-21
+last_updated: 2026-09-25
 related_files:
   - PosApi/Models/FoodBeverage.cs
   - PosApi/Controllers/InventoryManagement/ProductsController.cs
   - aidlc-docs/CRB-11774-balance-discrepancy/inception/requirements/requirements.md
+  - RePIT-AIDLC-CRB-11774-E1/RePIT-AIDLC-CRB-11774-E1.md
 ---
 # Inventory Bulk Import Flow (Combo Handling)
 
@@ -62,6 +63,20 @@ flowchart TD
 - No retroactive correction of combos or events already affected by a price/component divergence created before this rule existed — already-finalized events are left as posted; individual data fixes are a support task, not an automated process.
 - No shipped "combo price integrity" report or admin endpoint — detecting already-divergent combos for a given course is a one-off SQL query delivered per-request, not a product feature.
 
+### 7. Implementation (shipped in `golfler_asp_2`, Phase 1 of CRB-11774)
+
+The state-based guard described above is now implemented, in `SaveProductOnImport` (`PosApi/Models/FoodBeverage.cs`), commit `b672fdd` on branch `feature/RePIT-AIDLC-CRB-11774-balance-discrepancy-E1/phase-1`:
+
+- Guard fires only when `courseProduct.InventoryType == "COMBO"` and the import row supplies a non-null `SellingPrice`.
+- Loads the combo's non-deleted `GF_InventoryCombo` row for the item, then its non-deleted `GF_InventoryComboDetail` rows.
+- A combo with **zero** non-deleted component rows skips the guard entirely (treated as a pre-existing data condition, not something import validation should block on) — it is not the same case as "component sum happens to equal price".
+- Comparison is exact `decimal` equality between the incoming price and the unweighted component-price sum (`Sum(Price ?? 0)`, not multiplied by `Quantity`) — no tolerance.
+- On mismatch, returns `Status = 0` **before any field on the tracked entity is assigned**, so a rejected row leaves the EF-tracked `courseProduct` completely untouched. This placement (top of the `else //updating` branch, not immediately before the price assignment as originally sketched) was a deliberate implementation choice: the update branch mutates an EF-tracked entity in place across ~15 field assignments, so rejecting after some of those had already run would leave the entity dirty even though nothing was saved. It is currently harmless only because the row's owning object is re-created fresh inside the controller's per-row loop — but placing the guard first removes the hazard regardless of that loop detail ever changing later. See the "dirty-tracked-entity leak" pattern in the index glossary.
+- The rejection message is built with `ToString("0.00")`, not the `:C` currency formatter — `:C` renders a locale-dependent currency symbol, which is undesirable for a deterministic data-integrity message.
+- The guard applies **only** to the bulk-import save path (`SaveProductOnImport`), not to the inventory editor's save path (`SaveProduct`). The combo editor remains the intended place to author a combo discount; import is not.
+- Verified applying uniformly to both `ProductsController.Import` and `ProductsController.ImportInventoryWithModifierV2`, since both already route `Status = 0` responses into a per-row `Failure` entry and continue the batch — no controller change was needed.
+
 ## Open Questions
 
-None recorded here for this flow — the state-based-vs-delta-based tradeoff was a closed decision on CRB-11774 (see `decisions/CRB-11774-balance-discrepancy.md`), not an open item.
+- The state-based-vs-delta-based tradeoff itself was a closed decision on CRB-11774 (see `decisions/CRB-11774-balance-discrepancy.md`), not an open item.
+- **L1 demonstration outcome not recorded**: the RePIT's Phase 1 verification checklist required a human tester to demonstrate limitation L1 (export a deliberately discounted combo, re-import unmodified, confirm rejection with the correct guidance message) and record the outcome in the RePIT. The checklist item was marked complete, but no per-test observations were captured in the RePIT text — only a generic "confirmed complete" note. Flag for human review: confirm L1 was actually exercised as intended, not just checked off, before relying on this behavior being field-verified.
