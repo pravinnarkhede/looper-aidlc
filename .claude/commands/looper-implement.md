@@ -2,7 +2,7 @@
 
 ## Banner
 
-Before doing anything else, read and output the banner from [artifacts/looper-code-banner.md](../../looper-code/artifacts/looper-code-banner.md).
+Before doing anything else, read and output the banner from [artifacts/looper-code-banner.md](../artifacts/looper-code-banner.md).
 
 ## Goal
 
@@ -286,7 +286,7 @@ Resolve placeholders from the RePIT file before invoking:
 - `<Phase name>` — the phase title from the RePIT
 - `<repit-filename>.md` — the `.md` filename (not the full path)
 - `<absolute path>` — full absolute path to the updated RePIT `.md` file
-- `<base branch>` — per repo: the branch checked out before `git checkout -b` in that repo's `0.0 Create feature branch` task (e.g. `release_5_4_41`)
+- `<base branch>` — per repo: the branch checked out before `git checkout -b` in that repo's `0.0 Create feature branch` task (e.g. `release_5_7`)
 
 ### Jira ticket key resolution
 - Read the Jira ticket key from the RePIT's `**Jira Ticket:**` frontmatter field (e.g. `CCD-566`).

@@ -4,7 +4,7 @@
 **Timestamp**: 2026-06-09T00:00:00Z
 **User Input**: "create aidlc plan for Setup Tax Inclusive Inventory — i already partially implemented this feature in tax-inclusive-inventory"
 **AI Response**: "Starting AIDLC plan creation for tax-inclusive-inventory feature. Brownfield project detected. Existing partial implementation found in tax-inclusive-inventory\. WPF PosApp (golfler_pos_2) is COMPLETE on branch ccd-20-tax-inclusive-invenotry-3. Remaining work: golfler_asp_2 (Phase 1: GolferWebAPI OnDemand + Phase 2: PosApi Contract)."
-**Context**: New AIDLC session. Feature path: aidlc-docs\tax-inclusive-inventory\
+**Context**: New AIDLC session. Feature path: aidlc-docs\CCD-20-tax-inclusive-inventory\
 
 ---
 
@@ -32,21 +32,21 @@
 
 ## Requirements Analysis — Complete
 **Timestamp**: 2026-06-09T00:00:00Z
-**AI Response**: "Requirements Analysis complete. Generated requirements.md with 11 Functional Requirements (FR-1 to FR-11), 11 Non-Functional Requirements (NFR-1 to NFR-11), security compliance table (SECURITY-01 to SECURITY-15), PBT compliance (PBT-03 invariant for ResolvePreTaxUnitPrice), and resiliency compliance (inherits platform processes). Artifacts saved to aidlc-docs\tax-inclusive-inventory\inception\requirements\."
+**AI Response**: "Requirements Analysis complete. Generated requirements.md with 11 Functional Requirements (FR-1 to FR-11), 11 Non-Functional Requirements (NFR-1 to NFR-11), security compliance table (SECURITY-01 to SECURITY-15), PBT compliance (PBT-03 invariant for ResolvePreTaxUnitPrice), and resiliency compliance (inherits platform processes). Artifacts saved to aidlc-docs\CCD-20-tax-inclusive-inventory\inception\requirements\."
 **Context**: Requirements stage complete.
 
 ---
 
 ## Workflow Planning — Complete
 **Timestamp**: 2026-06-09T00:00:00Z
-**AI Response**: "Workflow Planning complete. Generated execution-plan.md covering all Inception stages with risk assessment (High — financial calculation path, zero existing test coverage). Defined package change sequence: OrderDetails.cs → OnDemand.cs → golferwebapi-openapi.json → CourseProducts.cs → FoodBeverage.cs → posapi-openapi.json. User Stories skipped (technical server-side feature). Artifacts saved to aidlc-docs\tax-inclusive-inventory\inception\plans\."
+**AI Response**: "Workflow Planning complete. Generated execution-plan.md covering all Inception stages with risk assessment (High — financial calculation path, zero existing test coverage). Defined package change sequence: OrderDetails.cs → OnDemand.cs → golferwebapi-openapi.json → CourseProducts.cs → FoodBeverage.cs → posapi-openapi.json. User Stories skipped (technical server-side feature). Artifacts saved to aidlc-docs\CCD-20-tax-inclusive-inventory\inception\plans\."
 **Context**: Workflow planning stage complete.
 
 ---
 
 ## Application Design — Complete
 **Timestamp**: 2026-06-09T00:00:00Z
-**AI Response**: "Application Design complete. Generated 5 artifacts: components.md (5 components), component-methods.md (method signatures + ResolvePreTaxUnitPrice binary search algorithm), services.md (3 services), component-dependency.md (dependency diagrams for Phase 1 and Phase 2), application-design.md (consolidated design). Full calculation sequence for Phase 1 (7 steps) and Phase 2 scope documented. Security, PBT, and resiliency constraints embedded in design. Total: ~6 source files, ~50–80 lines — within Looper safety threshold. Artifacts saved to aidlc-docs\tax-inclusive-inventory\inception\application-design\."
+**AI Response**: "Application Design complete. Generated 5 artifacts: components.md (5 components), component-methods.md (method signatures + ResolvePreTaxUnitPrice binary search algorithm), services.md (3 services), component-dependency.md (dependency diagrams for Phase 1 and Phase 2), application-design.md (consolidated design). Full calculation sequence for Phase 1 (7 steps) and Phase 2 scope documented. Security, PBT, and resiliency constraints embedded in design. Total: ~6 source files, ~50–80 lines — within Looper safety threshold. Artifacts saved to aidlc-docs\CCD-20-tax-inclusive-inventory\inception\application-design\."
 **Context**: Application design stage complete.
 
 ---

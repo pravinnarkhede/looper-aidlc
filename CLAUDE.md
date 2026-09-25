@@ -108,11 +108,26 @@ Resume the selected feature using its `aidlc-docs\{feature-name}\aidlc-state.md`
 
 **Step 2b: No existing features (first use)**
 
-**If the user's request includes a ticket ID** (e.g. Jira key like `CCD-1234`, `CRB-456`), use the ticket ID as the feature name directly — do not derive a name from the description:
-- "CCD-1234: add receipt printing to POS" → `CCD-1234`
-- "fix bug CRB-456" → `CRB-456`
+**If the user's request includes a ticket ID** (e.g. Jira key like `CCD-1234`, `CRB-456`), the feature name is the ticket key **plus a short description slug derived from the ticket subject** — the ticket ID alone is not enough, because `CCD-1437\` tells nobody what the work was:
 
-**Otherwise**, derive a short kebab-case feature name from the user's description (max 30 chars, lowercase, hyphens for spaces, no special characters):
+```
+{feature-name} = {TICKET-KEY}-{short-description}
+```
+
+- Ticket key keeps Jira's own casing (`CCD-1437`, `CRB-11239`), so it stays greppable and traceable back to the ticket.
+- `{short-description}` is kebab-case, lowercase, max 30 chars, no special characters — derived from the **ticket subject**, not from the user's phrasing of the request.
+
+Examples:
+- `CCD-1437` — subject *"Event rounded unit price"* → `CCD-1437-event-rounded-unit-price`
+- `CCD-1419` — subject *"Repeat booking self check-in"* → `CCD-1419-repeat-booking-selfcheckin`
+- `CRB-11468` — subject *"Prepaid tee time refund on POS"* → `CRB-11468-prepaid-tee-time-refund-pos`
+
+**Getting the subject**: delegate to the `jira-repit-updater` agent with `action: fetch` and the ticket key, and slug its `summary` field. If Jira is unreachable (agent reports both MCP and REST unavailable), do NOT fall back to the bare ticket ID — derive the slug from the user's own description of the task instead, and say so when confirming the name, so they can correct it:
+```
+⚠️  Could not reach Jira to read CCD-1437's subject — slug derived from your description instead.
+```
+
+**Otherwise** (no ticket ID), derive a short kebab-case feature name from the user's description (max 30 chars, lowercase, hyphens for spaces, no special characters):
 - "membership renewal portal" → `membership-renewal`
 - "add receipt printing to POS" → `receipt-printing`
 - "payment gateway integration" → `payment-gateway`
@@ -125,7 +140,20 @@ Docs will be saved to: aidlc-docs\{feature-name}\
 Confirm? (yes / change to: ...)
 ```
 
-This keeps AIDLC docs generated **per ticket or per feature** — one `aidlc-docs\{feature-name}\` folder per unit of work, named after the ticket when one exists so it's traceable back to Jira.
+This keeps AIDLC docs generated **per ticket or per feature** — one `aidlc-docs\{feature-name}\` folder per unit of work, named after the ticket *and its subject* when one exists, so the folder is both traceable back to Jira and readable at a glance in a long folder listing.
+
+**This name propagates to every other folder for the feature** — no separate naming rule is needed for them, they all interpolate `{feature-name}`:
+
+| Path | Resolves to (for `CCD-1437-event-rounded-unit-price`) |
+|---|---|
+| `aidlc-docs\{feature-name}\` | `aidlc-docs\CCD-1437-event-rounded-unit-price\` |
+| `RePIT-AIDLC-{feature-name}-E1\` (Path B) | `RePIT-AIDLC-CCD-1437-event-rounded-unit-price-E1\` |
+| `AIDLC-{feature-name}\` (Path A) | `AIDLC-CCD-1437-event-rounded-unit-price\` |
+| `aidlc-docs/{feature-name}` branch | `aidlc-docs/CCD-1437-event-rounded-unit-price` |
+
+This deliberately matches the convention pure Looper already uses for RePITs it generates on its own — `RePIT-[JIRA-KEY]-[short-description]-E{N}` per `looper-code\README.md` — so AIDLC-originated and Looper-originated task folders sort and read identically side by side. The only difference is the `AIDLC-` marker after `RePIT-`, which records where the plan came from.
+
+**Keep the slug at 30 chars.** These folder names sit at the workspace root with full repo clones beneath them (`RePIT-AIDLC-{feature-name}-E1\golfler_asp_2\...`), and deep .NET source paths can approach Windows' path limit. Truncate the slug rather than reproducing a long ticket subject verbatim.
 
 **Step 3: Set the feature path**
 All AIDLC documentation for this session is rooted at:

@@ -6,7 +6,7 @@
                                    "hooks":  [
                                                  {
                                                      "type":  "command",
-                                                     "command":  "powershell -NonInteractive -File \"E:\\looper-aidlc\\looper-code\\hooks\\looper-session-hook.ps1\""
+                                                     "command":  "powershell -NonInteractive -File \"E:\\bridge-workspace\\looper-code\\hooks\\looper-session-hook.ps1\""
                                                  }
                                              ]
                                }
@@ -17,7 +17,7 @@
                                    "hooks":  [
                                                  {
                                                      "type":  "command",
-                                                     "command":  "powershell -NonInteractive -File \"E:\\looper-aidlc\\.claude\\hooks\\knowledge-base-reminder-hook.ps1\""
+                                                     "command":  "powershell -NonInteractive -File \"E:\\bridge-workspace\\.claude\\hooks\\knowledge-base-reminder-hook.ps1\""
                                                  }
                                              ]
                                }

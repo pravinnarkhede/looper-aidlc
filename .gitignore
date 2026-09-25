@@ -1,2 +1,47 @@
-# Stable codebase mirror (read-only reference, set up via /looper-setup) — never pushed
+# ─────────────────────────────────────────────────────────────────────────────
+# Cloned project repos are NEVER committed to this harness repo.
+#
+# TRACKED (so a teammate can pull a branch and resume a ticket on their machine):
+#   • aidlc-docs/{feature}/                       AIDLC inception + construction docs
+#   • RePIT-AIDLC-{feature}-E1/*.md               the RePIT plan, at the task-workspace root
+#   • AIDLC-{feature}/                            Path A task workspace
+#   • bridge-docs/, CLAUDE.md, .claude/           harness config and state
+#
+# NOT TRACKED: the project repo clones that sit inside those task workspaces.
+# They push to their own remotes per phase/unit; a teammate re-clones them
+# per Repo Setup / Bridge Handoff Step 1 after pulling the plan.
+# ─────────────────────────────────────────────────────────────────────────────
+
+# Stable reference mirror (read-only, provisioned by /looper-setup)
 looper-code-artifacts/stable-codebase/
+
+# Any directory one level inside a per-feature task workspace is a repo clone.
+# The task folder itself and its .md plans stay tracked.
+AIDLC-*/*/
+RePIT-AIDLC-*/*/
+
+# ⚠️ Git is case-insensitive on Windows/macOS, so `AIDLC-*` above ALSO matches
+# `aidlc-docs`, which would ignore every feature's docs. Re-include them —
+# these are exactly what teammates pull to resume a ticket.
+!aidlc-docs/*/
+!aidlc-docs/*/**
+
+# Backstop: project repos accidentally cloned at the workspace root
+/golfler_asp_2/
+/golfler_pos_2/
+/sgs-cts-angular/
+/cc_mobile_pos/
+/cc_api_manager/
+/cc_membership_portal/
+/cc_ios/
+/cc_android/
+
+# Backstop: a project repo cloned *into* a docs folder by mistake
+aidlc-docs/*/golfler_asp_2/
+aidlc-docs/*/golfler_pos_2/
+aidlc-docs/*/sgs-cts-angular/
+aidlc-docs/*/cc_mobile_pos/
+aidlc-docs/*/cc_api_manager/
+aidlc-docs/*/cc_membership_portal/
+aidlc-docs/*/cc_ios/
+aidlc-docs/*/cc_android/

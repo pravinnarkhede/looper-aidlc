@@ -2,7 +2,7 @@
 
 ## Banner
 
-Before doing anything else, read and output the banner from [artifacts/looper-code-banner.md](../../looper-code/artifacts/looper-code-banner.md).
+Before doing anything else, read and output the banner from [artifacts/looper-code-banner.md](../artifacts/looper-code-banner.md).
 
 ## Goal
 
@@ -192,7 +192,7 @@ All repos (`golfler_asp_2` and any sibling repos: `golfler_pos_2`, `sgs-cts-angu
        **3b. Infer the intended base branch from the task.** Use the first signal that yields a value:
        1. The branch task in the RePIT (e.g. `feature/<repit-name>/phase-{N}`) — if the RePIT exists and lists one for `golfler_asp_2` (continuation).
        2. An explicit base-branch value provided at `/looper-plan` invocation (e.g. resuming a teammate's feature branch).
-       3. Default: the stable branch from `looper-code/artifacts/project-structure.md` (currently `release_5_4_41`).
+       3. Default: the stable branch from `looper-code/artifacts/project-structure.md`.
 
        A base branch is **stable** if its name matches the ASP stable branch from `project-structure.md`; otherwise it is **non-stable**.
 
@@ -233,7 +233,7 @@ All repos (`golfler_asp_2` and any sibling repos: `golfler_pos_2`, `sgs-cts-angu
            ```
            ℹ️  ASP is reference-only — skipping per-task clone.
               Agents will read from the shared stable-codebase clone:
-                <workspace_root>/looper-code-artifacts/stable-codebase/golfler_asp_2 (release_5_4_41)
+                <workspace_root>/looper-code-artifacts/stable-codebase/golfler_asp_2 (<ASP stable branch>)
               Re-run /looper-setup Step 6 to refresh the stable clone.
            ```
            **Verify:** `ls "<workspace_root>/looper-code-artifacts/stable-codebase/golfler_asp_2"` and confirm directory contents.
@@ -332,17 +332,18 @@ All repos (`golfler_asp_2` and any sibling repos: `golfler_pos_2`, `sgs-cts-angu
 
        ⛔ **ALWAYS show the FULL table — all 9 rows — on every run.** (`cc_mobile_pos` is two rows: the Flex App and the FnB App ship from different branches.) Never abbreviate it, never drop rows you think are irrelevant, and never present an inferred subset. The rows themselves are fixed. Inference fills two columns: the **Decided** column shows your single inferred classification per row (one icon — ✏️, 🔍, ❌, or ❔ — not the whole set), and the **Notes** column explains why (e.g. "backend API changes" vs "candidate — no changes expected"). The Decided icon is a pre-filled default the user can override; render exactly as below:
 
+       (Base-branch values below are illustrative — render the live values from the Release Branch column in `looper-code/artifacts/project-structure.md`.)
        ```
        Decided  Repo                    Base branch                                              Notes
-       ✏️  [1]  golfler_asp_2           release_5_4_41                                           always present (Step 0.3); backend API changes
-       ✏️  [2]  golfler_pos_2           release_5_4_41                                           WPF POS fix
-       ✏️  [3]  sgs-cts-angular         teesheet_v2_step617                                      Angular CCOnline fix
+       ✏️  [1]  golfler_asp_2           release_5_7                                              always present (Step 0.3); backend API changes
+       ✏️  [2]  golfler_pos_2           release_5_7                                              WPF POS fix
+       ✏️  [3]  sgs-cts-angular         release_v1_3                                             Angular CCOnline fix
        🔍  [4]  cc_mobile_pos (Flex)    release                                                  candidate — read-only to confirm API contract
-       ❔  [5]  cc_mobile_pos (FnB)     fnb_step188                                              undecided — may need changes; research to confirm
+       ❔  [5]  cc_mobile_pos (FnB)     fnb_step231                                              undecided — may need changes; research to confirm
        ❌  [6]  cc_api_manager          release                                                  candidate — no changes expected
        ❌  [7]  cc_membership_portal    release                                                  candidate — no changes expected
-       ❌  [8]  cc_ios                  master                                                   candidate — no changes expected
-       ❌  [9]  cc_android              rtj_and_validation_punch_promo_release_7_04_Multi_Course_New_UI  candidate — no changes expected
+       ❌  [8]  cc_ios                  Release_4.3.0_Step_2_newSCO                              candidate — no changes expected
+       ❌  [9]  cc_android              release_4.3.0_VAPT_voucher_displayed_RTJ_step2           candidate — no changes expected
        ```
 
        Decided icon (left column): ✏️ change · 🔍 reference · ❌ out-of-scope · ❔ undecided (research to decide) — one inferred default shown per row, which the user can override.
@@ -722,7 +723,7 @@ Ask only the most critical questions needed to write a clear RePIT. Focus on are
 
 ## RePIT Structure
 
-The generated RePIT **must follow the structure defined in [`RePIT-TEMPLATE.md`](../../looper-code/artifacts/RePIT-TEMPLATE.md)** exactly — do not invent or omit sections.
+The generated RePIT **must follow the structure defined in [`RePIT-TEMPLATE.md`](../artifacts/RePIT-TEMPLATE.md)** exactly — do not invent or omit sections.
 
 Key sections from the template:
 - **Overview** — brief feature description
@@ -767,7 +768,7 @@ After the RePIT is approved by the user, immediately generate the complete imple
 ### Generate the Complete Task List
 1. Analyze the RePIT's functional requirements and scope.
 2. **Include task `0.0 Create feature branch` as the first task inside each `#####` repo subsection that has actual changes.** For `#### Backend Changes` (single repo `golfler_asp_2`), place it at the `####` level instead. For `#### Changes for POSAPI Consumers` and `#### Changes for GolferApi Consumers`, each `#####` subsection is a different repo — place the branch task inside each `#####` that has changes; do NOT place it at the `####` level. Omit it from any subsection with no changes (write `N/A` there). One branch per phase per repo, named `feature/<repit-name>/phase-1`, `feature/<repit-name>/phase-2`, etc. Branches chain sequentially:
-   - **Phase 1** `0.1`: checkout the repo's stable branch from `looper-code/artifacts/project-structure.md` (e.g. `git checkout release_5_4_41`), then create `feature/<repit-name>/phase-1` from it.
+   - **Phase 1** `0.1`: checkout the repo's stable branch from `looper-code/artifacts/project-structure.md` (e.g. `git checkout <stable branch>`), then create `feature/<repit-name>/phase-1` from it.
    - **Phase 2+** `0.1`: checkout the previous phase's branch (e.g. `git checkout feature/<repit-name>/phase-1`), then create the next phase's branch from it (e.g. `git checkout -b feature/<repit-name>/phase-2`).
    This way each phase builds on the previous phase's committed changes.
 3. **Include a commit-and-push task as the last task inside each `#####` repo subsection that has changes** (and at the `#### Backend Changes` level for `golfler_asp_2`). Number it after all implementation tasks (e.g. if the last implementation task is `3.0`, this becomes `4.0`). Sub-tasks are always `[Agent]`:
