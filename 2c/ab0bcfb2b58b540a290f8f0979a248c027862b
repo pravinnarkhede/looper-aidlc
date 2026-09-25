@@ -1,0 +1,43 @@
+aidlc-docs/knowledge-base/decisions/CRB-11774-balance-discrepancy.md
+  s_8591c152e18cd0::t_d5f7fded12d98c 5,12
+  s_8591c152e18cd0::t_8af6261ef54041 66
+  s_8591c152e18cd0::t_f46a64f7588288 56-63
+aidlc-docs/knowledge-base/index.md
+  s_8591c152e18cd0::t_db12a0e0541b69 49
+  s_8591c152e18cd0::t_27792d16d97821 32
+  s_8591c152e18cd0::t_450633934020d3 5
+CLAUDE.md
+  s_8591c152e18cd0::t_60c3f78c058641 83-98
+aidlc-docs/knowledge-base/flows/inventory-bulk-import.md
+  s_8591c152e18cd0::t_05b857f2c21625 66-78,81-82
+  s_8591c152e18cd0::t_d94d7f7f75cb5d 5,10
+bridge-docs/bridge-config.md
+  s_8591c152e18cd0::t_f61ed54b9924ab 164
+RePIT-AIDLC-CRB-11774-E1/RePIT-AIDLC-CRB-11774-E1.md
+  s_8591c152e18cd0::t_baab4c253ea3b4 192
+  s_8591c152e18cd0::t_88c17cdf18739c 166-167
+aidlc-docs/knowledge-base/business-logic/combo-pricing.md
+  s_8591c152e18cd0::t_4629ef07f805b9 5
+  s_8591c152e18cd0::t_b3f5e423261085 33-34
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.4",
+  "base_commit_sha": "2cab0bcfb2b58b540a290f8f0979a248c027862b",
+  "prompts": {},
+  "humans": {
+    "h_104014ee6b2ca4": {
+      "author": "Pravin Narkhede <pravin.narkhede@definelabs.com>"
+    }
+  },
+  "sessions": {
+    "s_8591c152e18cd0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "b72ba6cb-e00b-4d6f-b56c-18bf0aaff923",
+        "model": "claude-sonnet-5"
+      },
+      "human_author": "Pravin Narkhede <pravin.narkhede@definelabs.com>"
+    }
+  }
+}
