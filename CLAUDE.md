@@ -28,6 +28,12 @@ The Looper extension (`looper\looper.md`) is **opt-in** — presented during Req
 Workspace customisations that must survive vendor updates live at: `bridge-docs\bridge-overrides\`
 - `looper-opt-in.md` — Looper opt-in prompt (authoritative — do not read from `.aidlc-rule-details\extensions\looper\`)
 - `workspace-repos.md` — which repos to select when `/looper-setup` asks (do not edit `looper-code\artifacts\project-structure.md`)
+- `workflow-profiles.md` — `bugfix` / `standard` / `full` presets; authoritative for the default run/skip of each stage (see Feature Context Step 3b)
+- `brownfield-safeguards.md` — blast radius, test baseline, post-change validation, rollback note (Path A Code Generation / Build & Test; passed to `/looper-plan` as context on Path B)
+- `reverse-engineering-freshness.md` — per-repo HEAD check that decides reuse vs refresh of `aidlc-docs\reverse-engineering\`
+- `requirements-corner-checklist.md` — fixed list of unusual conditions swept at Requirements Analysis Step 5 (money, time, duplicates, cross-repo skew, and more)
+- `design-decision-records.md` — ADR format and architecture-options block for design stages (`decisions.md`)
+- `construction-guardrails.md` — test depth by profile, design-stage constraint, Code Generation guardrails and source manifest
 
 **Update rule**: When `.aidlc-rule-details\` or `looper-code\` receive upstream updates, `bridge-docs\bridge-overrides\` is never touched. Always read opt-in prompts and repo selection from `bridge-docs\bridge-overrides\`.
 
@@ -152,8 +158,9 @@ Confirm with the user before creating anything:
 ```
 Feature name: `{feature-name}`
 Docs will be saved to: aidlc-docs\{feature-name}\
+Workflow profile: {bugfix | standard | full} — proposed because {one-line reason}
 
-Confirm? (yes / change to: ...)
+Confirm? (yes / change name to: ... / change profile to: ...)
 ```
 
 This keeps AIDLC docs generated **per ticket or per feature** — one `aidlc-docs\{feature-name}\` folder per unit of work, named after the ticket *and its subject* when one exists, so the folder is both traceable back to Jira and readable at a glance in a long folder listing.
@@ -178,7 +185,15 @@ FEATURE_ROOT = aidlc-docs\{feature-name}\
 ```
 Every path in this file that begins with `aidlc-docs\` (except `aidlc-docs\reverse-engineering\` and `aidlc-docs\knowledge-base\`, both shared across all features) uses `FEATURE_ROOT` as its base. **This substitution also applies inside any `.aidlc-rule-details\*.md` rule file loaded via "Load and execute"** — those vendor files predate this bridge's per-feature model and often reference bare paths like `aidlc-docs/aidlc-state.md` or `aidlc-docs/inception/requirements/requirements.md` with no feature-name scoping. Treat every such bare `aidlc-docs/...` reference inside a loaded rule file as implicitly `{FEATURE_ROOT}\...` (i.e. insert `{feature-name}\` after `aidlc-docs\`) — this file's Inception/Construction sections above always state the correctly-scoped `Output:` path for each stage; that stated output path is authoritative over whatever bare path the loaded rule file itself mentions.
 
-**Update `bridge-docs\bridge-config.md`**: add a row for the new feature, or update the last-active timestamp for a resumed feature.
+**Step 3b: Choose the workflow profile** (new features only)
+Read `bridge-docs\bridge-overrides\workflow-profiles.md` and propose one profile — `bugfix`, `standard`, or `full` — using its "How a profile is proposed" table. The proposal is shown in the same confirmation message as the feature name (Step 2b above), so the user confirms both at once. Record the confirmed profile as `Workflow Profile` in the feature's `bridge-docs\bridge-config.md` block now, and in `{FEATURE_ROOT}\aidlc-state.md` and `{FEATURE_ROOT}\audit.md` as soon as Workspace Detection creates them (those files do not exist yet at this step).
+- The profile sets the **default** run/skip for each stage. Wherever a stage below says ALWAYS or CONDITIONAL, the profile's default applies; the user can still add or drop a stage at Workflow Planning. Every stage that runs keeps its approval gate.
+- **A resumed feature keeps its recorded profile. A feature with no recorded profile is `standard`** (the behaviour before profiles existed) — do not retro-fit a profile onto features already in progress.
+- The `/aidlc` command accepts an optional first word `bugfix`, `standard`, or `full` to pre-select the profile (the user still confirms).
+
+**Shared paths inside vendor rule files (do not feature-scope these)**: the vendor `.aidlc-rule-details\inception\*.md` files write and read reverse-engineering artifacts at `aidlc-docs/inception/reverse-engineering/`. That bare path maps to the shared `aidlc-docs\reverse-engineering\` — **no `{feature-name}` segment and no `inception\` segment** — and the "insert `{feature-name}\`" rule above does not apply to it. Likewise, the freshness check in the Reverse Engineering section below is authoritative over `workspace-detection.md`'s own staleness rule.
+
+**Update `bridge-docs\bridge-config.md`**: add a row for the new feature (including its `Workflow Profile`), or update the last-active timestamp for a resumed feature.
 
 ---
 
@@ -290,9 +305,11 @@ Execute all applicable AIDLC Inception stages. Load each stage's rules from `.ai
 **Path**: `aidlc-docs\reverse-engineering\` — **NOT under FEATURE_ROOT** — this is shared once per codebase.
 
 **Execute IF**: existing codebase detected AND `aidlc-docs\reverse-engineering\` does NOT exist.
-**Skip IF**: greenfield project OR `aidlc-docs\reverse-engineering\` already exists (from any prior feature).
+**Skip IF**: greenfield project OR (`aidlc-docs\reverse-engineering\` already exists from a prior feature AND the freshness check below ends in "reuse").
 
-When skipped, load existing RE artifacts from `aidlc-docs\reverse-engineering\` as context.
+**Freshness check (when `aidlc-docs\reverse-engineering\` already exists)**: before deciding to skip, follow `bridge-docs\bridge-overrides\reverse-engineering-freshness.md` — compare each in-scope repo's recorded HEAD (in `reverse-engineering-timestamp.md`) with the current HEAD of the codebase, classify each repo CURRENT / BEHIND / NEW, and ask the user to reuse or refresh. A refresh covers only the BEHIND/NEW repos unless the user asks for everything, and still needs explicit approval. Read-only git commands only; never change the stable mirror.
+
+When skipped (reuse chosen), load existing RE artifacts from `aidlc-docs\reverse-engineering\` as context.
 
 **Codebase source for scanning** (resolved during Workspace Detection):
 - Use `looper-code-artifacts\stable-codebase\` if available (preferred — set up via `/looper-setup`)
@@ -304,6 +321,7 @@ Load and execute `inception\reverse-engineering.md`.
 ## Requirements Analysis (ALWAYS — Adaptive Depth)
 Load and execute `inception\requirements-analysis.md`.
 Present extension opt-in prompts during this stage.
+In the completeness analysis (Step 5), sweep the request with `bridge-docs\bridge-overrides\requirements-corner-checklist.md` (depth per profile): every applicable condition ends as a requirement/acceptance criterion, an assumption with a reason, or an out-of-scope item. Ask the user only what cannot be known or defaulted.
 Output: `{FEATURE_ROOT}\inception\requirements\`
 **Wait for explicit approval before proceeding.**
 
@@ -317,12 +335,14 @@ Output: `{FEATURE_ROOT}\inception\user-stories\`
 ## Workflow Planning (ALWAYS)
 Load and execute `inception\workflow-planning.md`.
 Validate all Mermaid/ASCII content before writing files.
+Apply the active workflow profile's defaults (`bridge-docs\bridge-overrides\workflow-profiles.md`) when deciding which stages run. Under `bugfix`, produce the short one-page plan and present it together with Requirements for a single approval.
 Output: `{FEATURE_ROOT}\inception\plans\`
 **Wait for explicit approval before proceeding.**
 
 ## Application Design (CONDITIONAL)
 Execute if new components, services, or complex business rules are needed.
 Load and execute `inception\application-design.md`.
+Record significant design choices as ADRs in `decisions.md` per `bridge-docs\bridge-overrides\design-decision-records.md` (options block with pros/cons/reversibility; Alternatives Rejected is mandatory), or state "No significant decision" with the reason.
 Output: `{FEATURE_ROOT}\inception\application-design\`
 **Wait for explicit approval before proceeding.**
 
@@ -358,7 +378,7 @@ Execute when Looper is **not** opted in. Run the applicable AIDLC Construction s
 ### Repo Setup (ALWAYS — before Code Generation)
 
 1. **Identify affected repos**: read the repo list per unit from `{FEATURE_ROOT}\inception\application-design\` and `{FEATURE_ROOT}\inception\units-generation\` (or Requirements Analysis output if those stages were skipped).
-2. **Determine the clone target folder**: `{bridge-workspace-root}\AIDLC-{feature-name}\` — one dedicated folder for the whole feature, sibling to the workspace root, created the first time Path A construction runs for this feature (not re-created per unit).
+2. **Determine the clone target folder**: `{bridge-workspace-root}\AIDLC-{feature-name}\` — one dedicated folder for the whole feature, directly inside the workspace root (its repo clones are siblings of each other inside it), created the first time Path A construction runs for this feature (not re-created per unit).
 3. **Resolve each repo's source**, in order:
    a. Already cloned somewhere under the workspace root → use directly, do not re-clone
    b. Otherwise, will be cloned fresh into `AIDLC-{feature-name}\{repo-name}\` — from the stable mirror's remote/origin if `looper-code-artifacts\stable-codebase\` exists (never clone or copy the mirror's working files directly — it is read-only, [see stable mirror rule]), otherwise from the repo's configured remote
@@ -379,18 +399,21 @@ Output: repos cloned at `{bridge-workspace-root}\AIDLC-{feature-name}\`; a short
 ### Functional Design (CONDITIONAL)
 Execute if detailed component specifications are needed beyond Application Design output.
 Load and execute `construction\functional-design.md`.
+Design stages describe architecture, not implementation-ready code (see `bridge-docs\bridge-overrides\construction-guardrails.md` §2). Under `full`, repeat the corner-checklist sweep here.
 Output: `{FEATURE_ROOT}\construction\{unit-name}\functional-design\`
 **Wait for explicit approval before proceeding.**
 
 ### Infrastructure Design (CONDITIONAL)
 Execute if deployment, infra, or environment specs are required.
 Load and execute `construction\infrastructure-design.md`.
+Same design-stage constraint as Functional Design (`construction-guardrails.md` §2).
 Output: `{FEATURE_ROOT}\construction\{unit-name}\infrastructure-design\`
 **Wait for explicit approval before proceeding.**
 
 ### NFR Requirements / NFR Design (CONDITIONAL)
 Execute if non-functional requirements need detailed implementation specs.
 Load and execute `construction\nfr-requirements.md` then `construction\nfr-design.md`.
+Same design-stage constraint as Functional Design (`construction-guardrails.md` §2).
 Output: `{FEATURE_ROOT}\construction\{unit-name}\nfr\`
 **Wait for explicit approval before proceeding.**
 
@@ -398,6 +421,8 @@ Output: `{FEATURE_ROOT}\construction\{unit-name}\nfr\`
 Load and execute `construction\code-generation.md`.
 - Part 1 (Planning): create and approve the unit code generation plan
 - Part 2 (Generation): execute the plan step by step, marking [x] after each step
+- **Brownfield safeguards** (all profiles; full rules in `bridge-docs\bridge-overrides\brownfield-safeguards.md`): the Part 1 plan must include a `## Blast Radius` section (any `high` row is called out in the approval message); before the first generation step touches a repo, record the build/test baseline in `test-baseline.md`; Build & Test later compares against it.
+- **Code Generation guardrails** (`bridge-docs\bridge-overrides\construction-guardrails.md` §3): never lower a defined coverage/quality target to make a step pass; leave files this work did not create untouched unless the feature requires it; write a per-unit `source-manifest.md` (every file created/modified/deleted, per repo) and check it against `git diff` before presenting completion.
 Output: Application code inside `{bridge-workspace-root}\AIDLC-{feature-name}\` (repos cloned during Repo Setup); docs at `{FEATURE_ROOT}\construction\{unit-name}\code\`
 **Wait for explicit approval before proceeding.**
 
@@ -406,6 +431,8 @@ Output: Application code inside `{bridge-workspace-root}\AIDLC-{feature-name}\` 
 ### Build & Test (ALWAYS — after all units)
 Load and execute `construction\build-and-test.md`.
 Generate cross-unit integration test instructions.
+Scale the test-instruction files to the active profile (Minimal / Standard / Comprehensive) per `bridge-docs\bridge-overrides\construction-guardrails.md` §1.
+Per `bridge-docs\bridge-overrides\brownfield-safeguards.md`, include in the build-and-test summary a `## Baseline Comparison` (re-run the baseline commands; a failure not in the baseline is a regression to fix or explicitly accept) and a `## Rollback` section.
 Once all units' Code Generation is done, set `bridge-docs\bridge-config.md`'s **AIDLC Status** to `Testing` (not `Complete` yet).
 **Before marking Build & Test complete**: invoke the `build-checker` agent (`.claude\agents\build-checker.md`) against `{bridge-workspace-root}\AIDLC-{feature-name}\` to confirm every affected repo actually compiles. Include its pass/fail report in the Build & Test output.
 - If `build-checker` reports all present repos ✅ PASS: update **AIDLC Status** `Testing` → `Complete`.
@@ -487,6 +514,8 @@ Gather all AIDLC design artifacts from `{FEATURE_ROOT}`:
 - `{FEATURE_ROOT}\inception\application-design\` — component designs for all units
 - `{FEATURE_ROOT}\inception\requirements\` — functional + non-functional requirements
 - `aidlc-docs\reverse-engineering\` — codebase reference (shared, if available)
+- `bridge-docs\bridge-overrides\brownfield-safeguards.md` — ask that the RePIT include a blast-radius analysis in research, a baseline task at the start of Phase 1, and a baseline comparison in the final test phase
+- `bridge-docs\bridge-overrides\construction-guardrails.md` — ask that the final test phase follow the active profile's test depth, design content stay out of implementation tasks, and no phase lower a coverage/quality target
 
 **4b. Task workspace**
 Folder: `{bridge-workspace-root}\RePIT-AIDLC-{feature-name}-E1\`
@@ -524,7 +553,7 @@ Each phase ends with commit + push for all repos changed in that phase.
 
 After all phases complete:
 1. Load and execute `construction\build-and-test.md`
-2. Generate cross-unit integration test instructions
+2. Generate cross-unit integration test instructions, plus the `## Baseline Comparison` and `## Rollback` sections per `bridge-docs\bridge-overrides\brownfield-safeguards.md`
 3. Invoke the `build-checker` agent (`.claude\agents\build-checker.md`) against `{bridge-workspace-root}\RePIT-AIDLC-{feature-name}-E1\` to confirm every repo touched across all phases actually compiles
 4. Create files in `{FEATURE_ROOT}\construction\build-and-test\` (include the build-checker report)
 5. If `build-checker` reports all present repos ✅ PASS: update `bridge-docs\bridge-config.md` `Testing` → `Complete`. If it reports any ❌ FAIL: keep status at `Testing`, surface the failing repo(s) and error output to the user, and do not mark `Complete` until a re-run passes.
@@ -563,6 +592,7 @@ Currently a placeholder for future deployment and monitoring workflows.
 - **Inception owns WHAT, Construction owns HOW**: AIDLC Construction (Path A) or Looper (Path B) — never mix mid-feature
 - **AIDLC design feeds Looper research (when Looper used)**: Pass AIDLC artifacts as context to reduce looper-plan research time
 - **Bridge state stays current**: `bridge-docs\bridge-config.md` tracks all features and their phase status
+- **Ceremony scales with the workflow profile**: `bugfix` / `standard` / `full` set stage defaults; gates are never removed, and brownfield safeguards apply under every profile
 
 ---
 
@@ -584,7 +614,16 @@ These require restructuring live shared infrastructure (the `aidlc-docs`/`looper
 ├── SETUP.md
 │
 ├── bridge-docs\
-│   └── bridge-config.md              ← all features + unit status (multi-feature tracker)
+│   ├── bridge-config.md              ← all features + unit status (multi-feature tracker)
+│   └── bridge-overrides\             ← survives vendor updates
+│       ├── looper-opt-in.md
+│       ├── workspace-repos.md
+│       ├── workflow-profiles.md
+│       ├── brownfield-safeguards.md
+│       ├── reverse-engineering-freshness.md
+│       ├── requirements-corner-checklist.md
+│       ├── design-decision-records.md
+│       └── construction-guardrails.md
 │
 ├── .aidlc-rule-details\              ← bundled AIDLC rules + bridge extensions
 │   ├── common\

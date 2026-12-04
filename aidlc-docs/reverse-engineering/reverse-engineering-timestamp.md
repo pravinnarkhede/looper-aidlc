@@ -1,39 +1,34 @@
 # Reverse Engineering Metadata
 
-**Analysis Date**: 2026-06-10T00:00:00Z  
-**Analyzer**: AIDLC Bridge Workflow — Live Codebase Scan  
-**Workspace**: d:\bridge-workspace (workspace path *at the time of this scan* — historical record only, not a live pointer; the workspace has since moved)  
-**Source**: `stable-codebase\` (live shallow clones at release branches)  
-**Repos Scanned**: 5 of 9 (golfler_asp_2, golfler_pos_2, sgs-cts-angular, cc_api_manager, cc_membership_portal)  
-**Repos Excluded**: cc_ios, cc_android, cc-mobile-pos-flex, cc-mobile-pos-fnb (not in stable-codebase for this env)  
-**Total Projects Catalogued**: 16 backend (.NET) + 4 WPF + ~20 Angular modules + ~40 PHP controllers  
-**Method**: Direct file system scan — folder structure, .csproj, package.json, composer.json, controller files, config files
+**Analysis Date**: 2026-12-04
+**Analyzer**: AI-DLC
+**Workspace**: stable codebase at `looper-code-artifacts\stable-codebase\` (relative to the workspace root)
+**Total Files Analyzed**: about 27,000 files in scope (9,652 + 3,712 + 3,785 + 4,410 + 5,424 tracked files). Analysis was by sampling and structure scans, not a line-by-line read.
 
-**Previous RE**: 2026-06-09 (derived from documentation only — PRD + RePIT; no live code access)  
-**This RE supersedes**: All prior RE artifacts — now based on actual code
+## Repos and Branches Analysed
 
----
+| Repo | Branch | HEAD | Tracked files |
+|---|---|---|---|
+| golfler_asp_2 | release_5_16 | 4bc6cf6 | 9,652 |
+| golfler_pos_2 | release_5_16 | 3f79b92 | 3,712 |
+| sgs-cts-angular | release_v1_17 | b15ae9e | 3,785 |
+| cc_api_manager | release_5_16 | 8b80bc8 | 4,410 |
+| cc_membership_portal | release_5_16 | 427bd06 | 5,424 |
+
+Not analysed: cc_mobile_pos (Flex and FnB), cc_ios, cc_android (not in this environment's repo selection).
+
+## Known Limits
+- One analysis agent per repo; business descriptions are inferred from names and the repos' own docs.
+- Figures taken from repo docs are marked "(doc)" in the artifacts. The golfler_asp_2 "about 200k lines" figure is an estimate; its EF model count differs slightly between two counting methods.
+- sgs-cts-angular spec files were not opened, so real test coverage is unknown.
+- Branch values come from `looper-code\artifacts\project-structure.md` as edited in this workspace (uncommitted, newer than the upstream table).
 
 ## Artifacts Generated
-
-- [x] architecture.md — full platform architecture with diagram; all 5 repos, Jenkins CI/CD, integration points
-- [x] business-overview.md — business context, all business transactions, business dictionary
-- [x] code-structure.md — build systems, key files per repo, design patterns, critical dependencies
-- [x] api-documentation.md — all PosApi + GolferWebAPI controller domains; PHP proxy model; data models
-- [x] component-inventory.md — complete inventory of all projects, modules, controllers across all 5 repos
-- [x] technology-stack.md — languages, frameworks, UI libs, cloud infra, payment gateways, build tools, testing
-- [x] dependencies.md — internal project graph, cross-repo runtime deps, NuGet/npm/binary dependencies
-- [x] code-quality-assessment.md — test coverage, linting, technical debt, patterns/anti-patterns, risk summary
-- [x] reverse-engineering-timestamp.md (this file)
-
----
-
-## Key Findings Summary
-
-1. **Architecture**: Monolithic ASP.NET backend (golfler_asp_2) with two APIs (PosApi staff, GolferWebAPI customer). PHP repos are thin rendering layers — all business logic stays in .NET.
-2. **Payment risk**: All 9 payment gateways integrated via GolflerShared — a single shared project compiled into every .NET API simultaneously. Changes have platform-wide blast radius.
-3. **Multi-tenancy**: Application-layer only (CourseId on every query). No DB-level row security.
-4. **Test coverage**: Near-zero on backend; PHP repos have none. Angular has spec files of unknown quality.
-5. **Tech debt hotspots**: CommonFunctions.cs duplicated 5+ times; dead controllers in PHP repos; 638K-line JS in Golfler admin; CourseWebApi deprecated but present; Telerik trial assemblies in VCS.
-6. **CI/CD**: Jenkins only for golfler_asp_2; no pipelines for other repos.
-7. **Documentation quality**: Excellent for golfler_asp_2 (docs/, ADRs, ARCHITECTURE.md, KNOWN_RISKS); poor for all other repos.
+- [x] business-overview.md
+- [x] architecture.md
+- [x] code-structure.md
+- [x] api-documentation.md
+- [x] component-inventory.md
+- [x] technology-stack.md
+- [x] dependencies.md
+- [x] code-quality-assessment.md

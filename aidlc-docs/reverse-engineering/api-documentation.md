@@ -1,125 +1,74 @@
-# API Documentation — Golfler / ClubCaddie Platform
+# API Documentation
 
-**Source**: Live codebase scan — `stable-codebase\` (2026-06-10)
+> Machine-readable specs exist in the backend repo: `golfler_asp_2/docs/posapi-openapi.json` and `docs/golferwebapi-openapi.json`. This document is a representative summary built from controller names and agent sampling.
 
-> Full OpenAPI specs are available at:
-> - `stable-codebase\golfler_asp_2\docs\api\posapi-openapi.json` (1.7 MB)
-> - `stable-codebase\golfler_asp_2\docs\api\golferwebapi-openapi.json` (542 KB)
->
-> The sections below provide a structural overview by controller domain.
+## REST APIs
 
----
+### PosApi (staff, POS and admin; about 305 controllers)
+Routing is mostly convention-based `{controller}/{action}/{id}`, with about 32 attribute routes. Auth is the `APIUserToken` header checked against the admin users table. The optional filter lets requests without a token through.
 
-## PosApi — Staff REST API
-
-**Base URL**: `{course-server}/PosApi`  
-**Auth**: Token-based (`ApiUserTokenMandatoryAuthorizationFilter`)  
-**Consumer clients**: golfler_pos_2, sgs-cts-angular, Golfler MVC
-
-### Controller Domains
-
-| Domain | Controllers | Purpose |
+| Endpoint | Method | Purpose |
 |---|---|---|
-| **Orders** | `OrderController`, `OrderDetailsPreperationsDocketController` | Order creation, modification, dockets |
-| **Payments** | `BasysController`, `BasysCardSaveController`, `CreditCardTerminalController`, `CustomPaymentTypeController`, `DelieverNPaymentController` | Payment processing per gateway |
-| **Customers** | `CustomersController`, `CustomersGroupController`, `CustomerClassTypeController`, `CustomerDiscountRuleController` | Customer CRUD, groups, class types, discounts |
-| **Tee Times** | `TeeBookingsController` | Staff tee time booking and management |
-| **Memberships** | `Membership/MembershipController`, `Membership/MembershipInvoiceController` | Membership admin, invoicing |
-| **Credit Vouchers** | `CreditVoucherController`, `CreditVoucherLedgerController` | Voucher issuance, redemption, ledger |
-| **Inventory** | *(InventoryManagement/ controllers)* | Product catalog, stock management |
-| **Events** | `CourseEvents/EventsController`, `CourseEvents/EventCustomersController`, `CourseEvents/EventGolfersController`, `CourseEvents/EventTransactionController`, `CourseEvents/EventProductsController`, `CourseEvents/VenueScheduleController` | Event/tournament management |
-| **Activities** | `CourseEvents/ActivityLeagueController`, `CourseEvents/ActivityOutingEventController`, `CourseEvents/GolfLeagueCheckinController` | League, outing, activity management |
-| **Courses** | `CourseController` | Course configuration, settings (large central controller) |
-| **Reports** | `ReportController`, `CardConnectPaymentsReportController`, `CloverPaymentsReportController` | Financial and operational reports |
-| **Chart of Accounts** | `ChartOfAccount/ChartOfAccountsController`, `ChartOfAccount/ChartOfAccountsGreatPlainsExtensionController`, `ChartOfAccount/ChartOfAccountsOracleExtensionController` | GL accounts with ERP extensions |
-| **Purchase** | `PurchaseOrders/PurchaseOrdersController`, `PurchaseInvoice/PurchaseInvoiceController` | Purchase orders and supplier invoices |
-| **Cash** | `CashPayoutController` | Cash management and payout |
-| **CRM** | `CRM/CampaignsController`, `CommunicationEmailController`, `CommunicationsMailerController`, `CommunicationWebhookController` | Email campaigns, comms |
-| **Bulletin** | `BulletinBoardController` | Bulletin board management |
-| **AI** | `AiChat/AiChatController` | AI chat functionality |
-| **Admin** | `AdminUserController`, `AuthorizedController`, `AzureController` | Admin users, auth, Azure ops |
-| **Integrations** | `CampaignMonitor/CampaignMonitorController`, `CriticalImpact/CriticalImpactController`, `YellowDog/YellowDogTransactionsController`, `AptechIntegrationController`, `CapPatrolIntegrationController`, `CardConnectWebhookController` | Third-party integrations |
-| **Data** | `DataSanityController`, `DebugController` | Maintenance and debug |
-| **Active Rates** | `ActiveRatesController` | Pricing and rate management |
-| **Address** | `AddressController` | Address management |
-| **Class Rules** | `ClassRulesController`, `ClassTypeController` | Customer class management |
-| **Channel Partners** | `ChannelPartnerController` | Channel partner integrations |
-| **Charity** | `CharityContributionController` | Charity round contributions |
-| **Punch Cards** | *(via CourseController or dedicated)* | Punch card management |
-| **Club Portal** | `ClubCustomerPortalSectionsController`, `ClubMemberPortalSectionsController`, `ClubMobileAppSectionsController` | Portal section configuration |
-| **Voucher Types** | `ClubVoucherTypeController` | Voucher type configuration |
-| **Jonas Export** | `JonasExportsController` | Jonas ERP export |
+| `Order/DownloadReceipt/{id}` | GET | Receipt download |
+| `Membership/MembershipsBulkExport`, `MembersSubmembersBulkExport`, `MemberClassesBulkExport`, `DownloadAccountStatement` | GET | Membership exports and statements |
+| `MembershipLedger/GetRecentMembershipPayments` | GET | Recent membership payments (attribute route) |
+| `MembershipRecurringBillingItem` and `.../PutCustomerClassTypeBillingSchedule` | PUT | Billing items and schedules (explicit routes) |
+| `CustomerClassType` (`AddClassTypes`) | POST | Assign membership classes to a customer |
+| `TeeBookings/*`, `TeeBookingPrice/*` | various | Tee booking admin and pricing |
+| `PaymentMethod/*` | various | Payment processing across gateways |
+| `Report/*`, `QBReport`, `PaymentReconciliationReport`, `CardConnectPaymentsReport`, `CloverPaymentsReport` | GET | Reporting |
+| `ClubVoucherType`, `CreditVoucher`, `CreditVoucherLedger`, `PunchCard*`, `Discount*`, `PromoCodesManagement` | CRUD | Vouchers, loyalty, discounts |
+| `InventoryManagement/*` (including bulk import), `InventoryCombo` | various | Inventory and combo items |
+| `CourseUsers/Login`, `Course/GetDetails` | POST / GET | Staff login and course settings (used by CCOnline) |
 
----
+Controller families called most by CCOnline (by call count): Course, Report, Events, Membership, Customers, Order, TeeBookings, EmployeeTimeLogEntry, JournalEntry, FileStorage.
 
-## GolferWebAPI — Customer/Mobile REST API
+### GolferWebAPI (customer, mobile and partner; about 73 controller files, about 162 endpoints)
+Base controller `BaseApiController`. Only 7 endpoints carry auth filters (doc). Families: TeeTimesV2 / V3, TeeBooking, TeeGroupBooking, TeeSheet, CustomerTeeTimes, Reservation, OnlineOrdering, OnDemand, Order, Events, Leagues, Membership, MembershipSale, VoucherSell, Deposit, PromoCode, Customer, Messages, MCO, Course, AggregatorIntegration, CCInterface, MobileAppBuilder, JonasChorum, PlayersFirst, XGolfCustomer.
 
-**Base URL**: `{course-server}/GolferWebAPI`  
-**Auth**: Token-based (BaseApiController)  
-**Consumer clients**: cc_api_manager, cc_membership_portal, cc_ios, cc_android
+Consumers send a static `APIKey` header. Two response envelopes exist (`record`/`Error` and `Record`/`Message`), and the mobile apps depend on the case differences.
 
-### Controller Domains
+### Golfler MVC admin (9 controllers) and CourseWebApi (5, deprecated)
+Admin, CourseAdmin, Golfler, Home, Membership, MenuItems, QuickBooks, WebHooks. CourseWebApi: Course, DelieverNPayment, Home, Teesheet, Values.
 
-| Domain | Controllers | Purpose |
-|---|---|---|
-| **Tee Times** | `TeeTimesV2Controller`, `TeeTimesV3Controller`, `TeeBookingController`, `TeeGroupBookingController`, `TeeSheetController` | Customer tee time search, booking, group booking |
-| **Reservations** | `Reservation/ReservationController`, `CustomerReservationsController`, `CustomerTeeTimesController`, `ReservationRateOverrideRuleController` | Reservation management |
-| **Memberships** | `Membership/MembershipController`, `Membership/MembershipPlanController`, `Membership/MembershipInvoiceController`, `Membership/MembershipLedgerController`, `Membership/MembershipPaymentController`, `Membership/MembershipGroupController`, `Membership/MembershipAutoPaySettingController`, `Membership/MembershipApplicationController`, `Membership/MemberRegistrationController`, `Membership/MembershipAutoPaySettingController` | Member-facing membership |
-| **Vouchers** | `Membership/CreditVoucherController`, `VoucherSellController` | Voucher lookup, sale |
-| **Wallet** | `Membership/CustomerWalletController` | Stored payment methods |
-| **Membership Sale** | `MembershipSale/MembershipSaleController`, `MembershipSale/MembershipSaleStrategy2Controller`, `MembershipSale/MembershipSaleStrategy3Controller` | Online membership purchase flows |
-| **Customer** | `CustomerController`, `GolferController`, `FriendsController`, `FavoriteController` | Customer profile, golfer info, friends, favourites |
-| **On-Demand** | `OnDemandController`, `OnlineOrderingController` | Tablet/QR ordering |
-| **Orders** | `OrderController`, `SalesController` | Customer order management |
-| **Events** | `EventsController`, `EventCalandarController`, `LeaguesController` | Event/calendar/league |
-| **Punch Cards** | `CustomerPunchCardsController` | Punch card balance/usage |
-| **Promo Codes** | `PromoCodeController` | Promo code validation |
-| **Inventory** | `InventoryController` | Product browsing |
-| **Notifications** | `UserMobileDevicesController`, `MessagesController` | Device registration, push messages |
-| **Statistics** | `StatisticsController` | Usage statistics |
-| **Deposits** | `DepositController` | Deposit management |
-| **File Storage** | `FileStorageController` | Azure blob file access |
-| **Aggregators** | `AggregatorIntegration/TeeTimesController`, `AggregatorIntegration/CoursesController`, `AggregatorIntegration/CustomersController`, `AggregatorIntegration/MembersController`, `AggregatorIntegration/OrdersController`, `AggregatorIntegration/TeeBookingsController`, `AggregatorIntegration/ORCAReportsController` | Third-party aggregator APIs (Forefront, ORCA) |
-| **CCInterface** | `CCInterface/V1/CCInterfaceCustomersController`, `CCInterface/V1/CCInterfaceProductsController`, `CCInterface/V1/CCInterfaceTeeSheetController`, `CCInterface/V1/CCInterfaceReflexBlueController` | Cross-club/multi-course integration |
-| **MCO** | `MCOController` | Management Company Organization |
-| **Mobile App Builder** | `MobileAppBuilder/MobileAppSectionController` | App section configuration |
-| **Rangefinder** | `RangefinderController` | Rangefinder device integration |
-| **Special Integrations** | `XGolfCustomerController`, `RedWaterCustomersController`, `PlayersFirstController` | Third-party golf platform integrations |
-| **iFrame Banners** | `IFrameBannerController` | iFrame banner configuration |
-| **Health** | `HealthCheck/HealthCheckEndpointController` | Health monitoring endpoint |
-| **Bulletin Board** | `BulletinBoardController` | Customer-facing bulletin board |
+### PHP front ends (CodeIgniter auto-routing, `controller/method/args`)
 
----
-
-## Internal APIs — GolflerShared (Shared Business Logic)
-
-These are C# class interfaces consumed directly by PosApi and GolferWebAPI via the shared project.
-
-| Class | Key Methods / Purpose |
+| Endpoint | Purpose |
 |---|---|
-| `Payment.cs` | Payment dispatch: `ProcessPayment()`, gateway routing logic |
-| `TeeBooking.cs` | `BookTeeTime()`, `CancelTeeTime()`, availability checks |
-| `Membership.cs` | `GetMembershipDetails()`, billing calculations |
-| `Order.cs` | Order creation, modification, tax calculation |
-| `CommonProperties.cs` (`WebSetting` class) | Setting name constants (e.g. `WebSetting.TaxInclusive`) — referenced throughout |
+| `webapi/view/{apikey}`, `webapi/TeeTimes`, `webapi/hold_tee_time/{apikey}`, `webapi/booking/{apikey}`, `webapi/payment/{apikey}`, `webapi/add_wallet/{apikey}` (cc_api_manager) | Tee-time booking flow |
+| `manager/*` (cc_api_manager) | API key and iFrame snippet generation |
+| `events/*`, `vouchers/*`, `league/*`, `punchcards/*`, `promocode/*`, `activities/*`, `myteetimes/*` | Feature flows in both apps |
+| `choose-your-club`, `login`, `signup`, `customer-login`, `mco-login` (cc_membership_portal) | Club selection and authentication |
+| `Member/pay_bills`, `purchase_history`, `payment_history`, `settings`, `autopay`, `ach`, `invoice_pdf`, `minimums` (cc_membership_portal) | Member self-service |
 
----
+Custom routes are few: `league/(:any)/registration`, `league/(:any)/payment_view`, `onlinepayment/(:any)`, `eventpayment/(:any)`. Every public controller method is otherwise a URL.
 
-## Data Models — Key GF_ Tables
+## Internal APIs
 
-| Table | Purpose |
-|---|---|
-| `GF_Order` | All POS transactions |
-| `GF_Customer` | Customer profiles (multi-tenant, CourseId required) |
-| `GF_CourseInfo` | Per-course configuration and settings |
-| `GF_Settings` | Key-value settings store (WebSetting constants map to column `SettingName`) |
-| `GF_CreditVoucher` | Credit/gift voucher records |
-| `GF_TeeSheet` | Tee time slot records |
-| `GF_Membership` | Membership records |
-| `GF_MembershipInvoice` | Membership billing invoices |
-| `GF_MembershipLedger` | Membership payment ledger |
-| `GF_Product` | Inventory products |
-| `GF_Tax` | Tax configurations |
-| `GF_Event` | Event records |
+### PosApi client layer in golfler_pos_2
+- **Methods**: `POSDataAccess.cs`, about 1,170 public methods, one per endpoint. Helpers in `DataAccessHelper\` (Order, Members, CardConnect, Clover, FirstPay, Spreedly).
+- **Parameters**: DTOs from `POSApp.Data\DataModels\` (for example `CreateOrderRequestBody`, `EditTeeBookingRequestBody`).
+- **Return Types**: Deserialized DTOs through a static RestSharp client with `ApiKey` and POS version headers.
 
-> Full schema: `stable-codebase\golfler_asp_2\docs\DATABASE.md` (88 KB)
+### PosApi client layer in sgs-cts-angular
+- **Methods**: `AuthenticationService` (about 1,129 `this.http.*` calls, despite its name), plus newer focused services (`vouchers-api`, `dynamic-pricing`, `tee-sheet`, `order`, `report`, `register`).
+- **Parameters**: Many request bodies are untyped (`any`) and sent through `JSON.stringify`.
+- **Return Types**: Observables and Promises mixed.
+
+### PHP API helpers
+- **Methods**: `get_api_call`, `get_cts_api` in `application/helpers/my_helper.php`; `API_Model` wrappers for course settings, slots, holds, login and checkout.
+- **Parameters**: Club identified by an API key or CourseId in the URL, encoded with `encode_key` / `decode_key`.
+- **Return Types**: Decoded JSON arrays.
+
+## Data Models
+
+### Backend (EF6 database-first, about 431 tables)
+- **Fields**: Not enumerated here. See `golfler_asp_2/docs/DATABASE.md` and the EDMX files.
+- **Relationships**: Course to Club to Management Company; Customers to CustomerClassType to class billing schedules; CreditVoucher with ledger; InventoryCombo with InventoryComboDetail; Order with OrderRefund; PunchCard family; Reservation family.
+- **Validation**: Mostly in controllers, not on the models. See the quality assessment.
+
+Notable entities: GF_AdminUsers, GF_CourseFoodItem, GF_CourseEvents, GF_CustomerClassType, GF_InventoryComboDetail, GF_OrderDetails, Customers, CreditVoucher, Discount, MembershipRecurringBillingItem, TeeBooking.
+
+### Client DTOs
+- **golfler_pos_2**: `POSApp.Data\DataModels\` has hundreds of DTOs, plus 63 UI models in `POSApp\Models\`.
+- **sgs-cts-angular**: `src/app/shared/models/` (for example `RegisterOrder.models.ts`), many interfaces missing.

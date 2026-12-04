@@ -1,127 +1,54 @@
-# Technology Stack — Golfler / ClubCaddie Platform
-
-**Source**: Live codebase scan — `stable-codebase\` (2026-06-10)
-
----
+# Technology Stack
 
 ## Programming Languages
-
-| Language | Version | Repos | Usage |
-|---|---|---|---|
-| C# | .NET 4.5.2–4.7.2 / Core 3.1 | golfler_asp_2, golfler_pos_2 | All backend, desktop POS |
-| TypeScript | 4.0.5 | sgs-cts-angular | Angular CCOnline web app |
-| PHP | 7.x (CI 3.x compatible) | cc_api_manager, cc_membership_portal | iFrame widgets, customer portal |
-| SQL (T-SQL) | SQL Server | golfler_asp_2 | 431-table GolflerF DB + stored procs |
-| JavaScript | ES5/ES6 | sgs-cts-angular (vendor), Golfler MVC | jQuery, vendor scripts (~638K lines in Golfler) |
-| Groovy | — | golfler_asp_2 | Jenkins CI/CD pipeline scripts |
-| XAML | — | golfler_pos_2 | WPF UI markup |
-
----
+- C# - .NET Framework 4.7.2 (PosApi), 4.6.1 (GolferWebAPI, Golfler, CourseWebApi), 4.5.2 (data model), 4.7.1 (POS) - backend and desktop; CCU on .NET Core 3.1 (end of life)
+- TypeScript - 4.9.5 - CCOnline
+- PHP - 8.5.12 runtime for cc_api_manager (from release_5_12); not pinned for cc_membership_portal - web front ends
+- JavaScript - jQuery 1.7 to 1.9 in the MVC admin (about 638k lines), jQuery 3.4 in CCOnline, jQuery in both PHP apps
+- T-SQL - SQL Server schema scripts
+- XAML - WPF views
 
 ## Frameworks
+- ASP.NET Web API 2 (5.2.7) and MVC 5 (5.2.6) - backend APIs and admin
+- Entity Framework 6.4.4 - database-first data access in the backend (6.2.0 in POS)
+- Hangfire 1.6.20 (with SqlServer storage) - background jobs
+- WPF with MahApps.Metro 1.4.0-ALPHA026 - desktop POS UI
+- Angular 15.2.x with RxJS 6.6.3 (mismatch) and Angular Material 15 - CCOnline
+- CodeIgniter 3.1.13 - both PHP apps
+- Swashbuckle 5.6 - API documentation
+- Azure.AI.OpenAI 2.1.0-beta.2 and Semantic Kernel 1.30.0 - AI chat in PosApi
 
-| Framework | Version | Repo | Purpose |
-|---|---|---|---|
-| ASP.NET MVC 5 | 5.x | golfler_asp_2 (Golfler) | Admin web portal |
-| ASP.NET Web API 2 | 2.x | golfler_asp_2 (PosApi, GolferWebAPI) | Staff + customer REST APIs |
-| ASP.NET Core Web API | 3.1 | golfler_asp_2 (CCACHWebhook, CCU) | Modern utility APIs |
-| Entity Framework 6 | 6.4.4 | golfler_asp_2 | Database-first ORM (EDMX), 431 tables |
-| WPF (Windows Presentation Foundation) | .NET 4.7.1 | golfler_pos_2 | Desktop POS UI framework |
-| Angular | 10 (~10.2.4) | sgs-cts-angular | Web staff management app |
-| Angular Material | 10 (^10.2.7) | sgs-cts-angular | UI component library |
-| CodeIgniter | 3.x | cc_api_manager, cc_membership_portal | PHP MVC framework |
-| Hangfire | — | golfler_asp_2 | Background job scheduling |
-
----
-
-## UI Libraries & Controls
-
-| Library | Version | Repo | Purpose |
-|---|---|---|---|
-| Telerik UI for WPF | 2019.2.618.45 | golfler_pos_2 | RadScheduleView (tee sheet), RadGridView, etc. |
-| ngx-bootstrap | 5.5.0 | sgs-cts-angular | Bootstrap Angular integration |
-| Bootstrap | 4 | sgs-cts-angular | CSS framework |
-| PrimeNG | 8 | sgs-cts-angular | Angular UI components |
-| Angular Calendar | 0.27.11 | sgs-cts-angular | Calendar component |
-| GoJS | 2.3.17 | sgs-cts-angular | Diagram/flow visualization |
-
----
-
-## Infrastructure & Cloud
-
-| Service | Repo | Purpose |
-|---|---|---|
-| SQL Server | golfler_asp_2 | Primary database (GolflerF, 431 tables) |
-| Azure Blob Storage | golfler_asp_2 | File storage (AzureUtilities) |
-| Azure Functions | golfler_asp_2 | Background jobs (GL uploads, HubSpot sync, RangeExpress) |
-| Azure Web Deploy | golfler_asp_2 | Deployment mechanism (publish profiles) |
-| Redis Cache | golfler_asp_2 (GolflerDataModel) | Session/data caching (`GolflerDataModel.Modules.RedisCache`) |
-| IIS / IIS Express | golfler_asp_2 | Web hosting |
-| Pusher | sgs-cts-angular | Real-time channel events (pusher-js 7.0.2) |
-| Firebase | golfler_asp_2 (GolflerShared) | Push notifications (`GolflerShared\Modules\Firebase.cs`) |
-| Jenkins | golfler_asp_2 | CI/CD (Bitbucket → MSBuild → Azure deploy) |
-
----
-
-## Payment Gateways
-
-| Gateway | Integration Point | Location |
-|---|---|---|
-| AuthorizeNet | GolflerShared | `Binaries\AuthorizeNet.dll` |
-| Braintree | GolflerShared | `Binaries\Braintree-2.41.0.dll` |
-| Stripe | GolflerShared | `Binaries\Stripe.net.dll` |
-| BluePay | golfler_pos_2 | `POSApp\BluePay\BluePay.cs` |
-| CardConnect | GolflerShared | `Modules\CardConnect\CardConnectIntegration.cs` |
-| CloverConnect | GolflerShared | `Modules\CloverConnect\CloverAccounts.cs` |
-| Spreedly | GolflerShared | `Modules\Spreedly\SpreedlyIntegration.cs` |
-| BasysCard | PosApi | `Controllers\BasysController.cs`, `BasysCardSaveController.cs` |
-| FirstPay | GolflerShared | `Modules\FirstPay\FirstPayIntegration.cs` |
-
-> **Risk**: Payment code lives in GolflerShared — compiled into EVERY consuming project. Any change affects PosApi, GolferWebAPI, and Golfler MVC simultaneously.
-
----
+## Infrastructure
+- SQL Server - single shared database (about 431 tables)
+- Azure Cosmos/DocumentDB (log sink), Azure Search, Azure Blob (CCOnline file storage)
+- nginx in front of the PHP apps; memcached configured but sessions use files
+- Pusher and WebSocket - realtime in POS and CCOnline
+- New Relic - monitoring in CCOnline and the member portal
+- Per-club hosted deployments (about 40 PosApi configs)
 
 ## Build Tools
-
-| Tool | Version | Usage |
-|---|---|---|
-| MSBuild | — | .NET solution builds (golfler_asp_2, golfler_pos_2) |
-| NuGet | — | .NET package management (packages.config per project) |
-| Angular CLI | 10.2.2 | Angular build/serve/test (`@angular-devkit/build-angular ~0.1002.1`) |
-| npm | — | Angular + Node dependency management |
-| Jenkins | — | CI/CD orchestration (Groovy pipelines) |
-| Apache mod_rewrite | — | PHP CodeIgniter URL routing (.htaccess) |
-
----
+- MSBuild / Visual Studio with NuGet `packages.config` - backend and POS
+- Angular CLI 15.2.11 with `patch-package` - CCOnline
+- Jenkins - backend deploys
+- Deployer - cc_api_manager
+- WinSparkle - POS auto-update
+- Composer: present in cc_api_manager but with no packages; none in cc_membership_portal
 
 ## Testing Tools
+- MSTest (TestFramework 1.2.1 to 1.4.0) - backend and POS
+- Karma 6.4.4 with Jasmine-core 3.5 - CCOnline unit tests
+- Protractor 7 - CCOnline e2e (deprecated)
+- Lint: tslint 6.1 with codelyzer 5 (both end of life) in CCOnline. No analyzers in the .NET repos. No PHP linting beyond `php -l`.
+- PHP apps: no tests
 
-| Tool | Version | Repo | Purpose |
-|---|---|---|---|
-| MSTest | — | golfler_asp_2 (PosApiUnitTest) | 2 stub test files (MembershipControllerTest, PurchaseInvoiceControllerTest) |
-| MSTest | — | golfler_pos_2 (POSUnitTest) | Unit test project (content not examined) |
-| Jasmine | — | sgs-cts-angular | Angular unit test framework |
-| Karma | — | sgs-cts-angular | Angular test runner |
-| Protractor | — | sgs-cts-angular | Angular E2E test runner (`e2e/protractor.conf.js` present) |
-| tslint | 6.1.0 | sgs-cts-angular | TypeScript linting |
-| codelyzer | 5.1.2 | sgs-cts-angular | Angular-specific lint rules |
-
----
-
-## Key Third-Party Libraries
-
-| Library | Version | Repo | Purpose |
-|---|---|---|---|
-| IronPdf.Slim | 2024.6.1 | golfler_asp_2 (PosApi.csproj line 3) | PDF generation |
-| PushSharp | — | golfler_asp_2 | iOS + Android push notifications |
-| PusherServer | — | golfler_asp_2 | Server-side Pusher integration |
-| RestSharp | — | golfler_asp_2 | HTTP client for external API calls |
-| Renci.SshNet | — | golfler_asp_2 | SFTP file transfers |
-| Telerik UI for WPF | 2019.2.618.45 | golfler_pos_2 | WPF POS UI controls |
-| ExcelJS | 4.4.0 | sgs-cts-angular | Excel export |
-| jsPDF | 1.5.3 | sgs-cts-angular | PDF generation (client-side) |
-| Chart.js | 2.9.4 | sgs-cts-angular | Charting |
-| node-thermal-printer | ^2.0.0 | sgs-cts-angular | Thermal receipt printing |
-| openai | — | sgs-cts-angular | OpenAI integration (`openai.service.ts`) |
-| Excel.php | — | cc_membership_portal | Server-side Excel export |
-| M_pdf.php | — | cc_membership_portal | Server-side PDF generation |
+## Notable Libraries and Versions
+- Newtonsoft.Json 13.0.3 (PosApi), 12.0.2 (POS), 11.0.1 (a test project)
+- RestSharp 106.12.0 (PosApi), 105.2.3 (POS)
+- NLog 4.7.2, Serilog 2.9.0, log4net 2.0.8 (POS)
+- SendGrid 9.11.0, Twilio 5.68.2
+- IppDotNetSdkForQuickBooksApiV3 12.1.0 (PosApi), 8.0.0 (POS)
+- iTextSharp 5.5.13 (AGPL licence), PDFsharp-MigraDoc, TallComponents PDF rasterizer
+- AuthorizeNet 1.9.5, Spreedly (called directly by POS and CCOnline)
+- CCOnline UI: Bootstrap 4.3, ngx-bootstrap 5.5.0, ng-bootstrap 4.0.4, sweetalert2 7.32, chart.js 2.9, gojs 3.1, jspdf 1.5, pdfmake 0.2.10
+- PHP vendored: mPDF, PHPExcel, Facebook SDK, Google API client
+- Many dependencies are end of life or pre-release; see the quality assessment.

@@ -1,179 +1,92 @@
-# Dependencies — Golfler / ClubCaddie Platform
+# Dependencies
 
-**Source**: Live codebase scan — `stable-codebase\` (2026-06-10)
+## Internal Dependencies
 
----
-
-## Internal Project Dependencies
-
-```
-golfler_asp_2 (Golfler.sln)
-│
-├── GolflerShared (.shproj — compiled into all below)
-│   └── [Payment, TeeBooking, Membership, Order, CommonProperties, ...]
-│
-├── GolflerDataModel (Class Library — EF6 EDMX)
-│   └── Provides GolflerDataModelEntities DbContext to all .NET projects
-│
-├── PosApi (Web API 2)
-│   ├── depends on: GolflerShared (via .projitems)
-│   ├── depends on: GolflerDataModel (DLL reference)
-│   └── hosts: Hangfire jobs (Workers/)
-│
-├── GolferWebAPI (Web API 2)
-│   ├── depends on: GolflerShared (via .projitems)
-│   └── depends on: GolflerDataModel (DLL reference)
-│
-├── Golfler (ASP.NET MVC 5)
-│   ├── depends on: GolflerShared (via .projitems)
-│   └── depends on: GolflerDataModel (DLL reference)
-│
-├── CourseWebApi (Web API 2 — DEPRECATED)
-│   ├── depends on: GolflerShared (via .projitems)
-│   └── depends on: GolflerDataModel (DLL reference)
-│
-├── CCU (ASP.NET Core)           — standalone, no GolflerShared
-├── CCACHWebhook (ASP.NET Core)  — standalone, no GolflerShared
-├── AzureUtilities (Azure Func)  — standalone
-├── HubSpotIntegration           — standalone
-├── RangeExpress                 — standalone
-├── VoucherExpirationWindowsService — may use GolflerDataModel
-└── MaintenanceConsoleApp        — may use GolflerDataModel
-
-golfler_pos_2 (POSApp.sln)
-│
-├── POSApp (WPF)
-│   └── depends on: POSApp.Data, POSApp.Core
-│
-├── POSApp.Data (Class Library)
-│   └── API contracts for PosApi HTTP calls
-│
-└── POSApp.Core (Class Library)
-    └── Shared utilities
-
-sgs-cts-angular
-└── No internal sub-packages; single Angular app consuming PosApi over HTTP
-
-cc_api_manager
-└── No internal modules; single CI3 app consuming GolferWebAPI via API_Model.php
-
-cc_membership_portal
-└── No internal modules; single CI3 app consuming GolferWebAPI/PosApi via API_Model.php
+```mermaid
+flowchart LR
+    CCOnline[sgs-cts-angular] -->|REST| PosApi
+    POSApp[golfler_pos_2] -->|REST| PosApi
+    MobilePOS[cc_mobile_pos not analysed] -->|REST| PosApi
+    ApiManager[cc_api_manager] -->|REST| GolferWebAPI
+    Portal[cc_membership_portal] -->|REST| GolferWebAPI
+    Apps[cc_ios and cc_android not analysed] -->|REST| GolferWebAPI
+    subgraph golfler_asp_2
+        PosApi --> GolflerDataModel
+        GolferWebAPI --> GolflerDataModel
+        Golfler --> GolflerDataModel
+        CourseWebApi --> GolflerDataModel
+        PosApiUnitTest --> GolflerDataModel
+        GolflerShared -.compiled into.-> PosApi
+        GolflerShared -.compiled into.-> GolferWebAPI
+    end
+    GolflerDataModel --> DB[(SQL Server)]
 ```
 
----
+### sgs-cts-angular depends on PosApi
+- **Type**: Runtime (HTTP)
+- **Reason**: Staff operations. Base URL chosen at runtime per club and stored in browser storage. Static `APIKey` header.
 
-## Cross-Repo Runtime Dependencies
+### golfler_pos_2 depends on PosApi
+- **Type**: Runtime (HTTP)
+- **Reason**: Every POS operation, one client method per endpoint, with an `ApiKey` and POS version header.
 
-| Client | Depends On | Mechanism |
-|---|---|---|
-| golfler_pos_2 | PosApi (golfler_asp_2) | HTTP REST calls from `POSApp.Data\ApiContracts\` |
-| sgs-cts-angular | PosApi (golfler_asp_2) | HTTP REST (Angular services, dev proxy in `proxy.config.json`) |
-| cc_api_manager | GolferWebAPI (golfler_asp_2) | HTTP via `API_Model.php` |
-| cc_membership_portal | GolferWebAPI (golfler_asp_2) | HTTP via `API_Model.php` |
-| cc_ios / cc_android (external) | GolferWebAPI (golfler_asp_2) | HTTP REST |
+### cc_api_manager and cc_membership_portal depend on GolferWebAPI
+- **Type**: Runtime (HTTP)
+- **Reason**: They hold no data of their own. All business logic and data go through GolferWebAPI, with a static `APIKey` header.
 
----
+### PosApi, GolferWebAPI, Golfler, CourseWebApi and PosApiUnitTest depend on GolflerDataModel
+- **Type**: Compile (ProjectReference)
+- **Reason**: Shared EF6 models. There is no layering beyond this.
 
-## External Dependencies — golfler_asp_2
+### GolflerShared is compiled into PosApi and GolferWebAPI
+- **Type**: Compile (shared project, source-level)
+- **Reason**: Cross-cutting business logic shared without a binary dependency.
 
-### NuGet Packages (Key)
+### PosApi and GolferWebAPI share one database
+- **Type**: Runtime
+- **Reason**: One SQL Server schema for both APIs and for Hangfire storage. A schema change affects both.
 
-| Package | Version | Purpose |
-|---|---|---|
-| EntityFramework | 6.4.4 | ORM (database-first EDMX) |
-| IronPdf.Slim | 2024.6.1 | PDF generation |
-| Hangfire | — | Background job scheduling |
-| NLog | — | Logging |
-| RestSharp | — | HTTP client for external APIs |
-| Microsoft.Azure.* | — | Azure SDK (Blob, Functions) |
-| MSTest.TestAdapter | — | Test adapter for PosApiUnitTest |
+### Sibling consumers not analysed
+- cc_mobile_pos uses PosApi; cc_ios and cc_android use GolferWebAPI. Treat any API contract change as affecting them.
 
-### Binary Dependencies (Binaries/)
+## External Dependencies
 
-| DLL | Version | Purpose |
-|---|---|---|
-| AuthorizeNet.dll | — | AuthorizeNet payment gateway |
-| Braintree-2.41.0.dll | 2.41.0 | Braintree payment gateway |
-| Stripe.net.dll | — | Stripe payment gateway |
-| PushSharp.Android.dll | — | Android push notifications |
-| PushSharp.Apple.dll | — | iOS push notifications |
-| PushSharp.Core.dll | — | Push notification core |
-| PusherServer.dll | — | Pusher real-time server |
-| RestSharp.dll | — | HTTP client |
-| Renci.SshNet.dll | — | SFTP transfers |
-| TemplateParser.Modificators.dll | — | Template parsing |
-| ErrorLibrary.dll | — | Custom error handling |
-| commonlibrary.dll | — | Define Labs shared utilities |
-| Golfler.dll | — | Pre-compiled Golfler assembly |
+### Payment gateways
+- **Version**: Not versioned (service integrations)
+- **Purpose**: Card processing. CardConnect/CardPointe, Basys, Clover, FirstPay (also ACH webhooks), DelieverN, SoundPayments, POSLink PAX, IzonTrx, Authorize.Net (POS), BluePay (POS), Spreedly (token vault, called directly by POS, CCOnline and PHP apps). The gateway used is chosen per club.
+- **License**: Commercial services
 
----
+### Accounting and CRM
+- **Version**: IppDotNetSdk for QuickBooks 12.1.0 (PosApi)
+- **Purpose**: QuickBooks, Jonas Chorum exports, HubSpot, MailChimp, Campaign Monitor, SendGrid, Twilio
+- **License**: Commercial services; SDK licence not checked
 
-## External Dependencies — golfler_pos_2
+### Partner and tee-time ecosystem
+- **Version**: Not versioned
+- **Purpose**: Reserve with Google, PlayersFirst, XGolf, LightSpeed (OAuth plus polling), Aptech, CapPatrol, RangeExpress, Inrange, Yellow Dog (FTP report upload)
+- **License**: Commercial services
 
-### NuGet Packages (Key)
+### Azure services
+- **Version**: Azure.AI.OpenAI 2.1.0-beta.2, Semantic Kernel 1.30.0, Azure.Search.Documents 11.5.0-beta.5, Azure.Identity 1.10.3, Microsoft.Azure.DocumentDB 2.4.1
+- **Purpose**: AI chat, search, identity, log sink
+- **License**: Commercial; several packages are pre-release
 
-| Package | Version | Purpose |
-|---|---|---|
-| Telerik UI for WPF | 2019.2.618.45 | All WPF controls (tee sheet, grids) |
-| Microsoft.Toolkit.Win32.UI.XamlApplication | 6.1.2 | WPF/UWP integration |
-| Microsoft.Windows.SDK.Contracts | 10.0.18362.2005 | Windows SDK |
-| WPFToolkit | 3.5.50211.1 | WPF toolkit extensions |
+### Hangfire
+- **Version**: 1.6.20
+- **Purpose**: Background jobs
+- **License**: LGPL or commercial (not verified here)
 
----
+### iTextSharp
+- **Version**: 5.5.13
+- **Purpose**: PDF generation in the POS
+- **License**: AGPL (commercial use needs a licence or replacement)
 
-## External Dependencies — sgs-cts-angular
+### Browser and identity services
+- **Version**: Not versioned
+- **Purpose**: Google reCAPTCHA (v3 on card charges), Google and Facebook login, New Relic, ip-api (geo blocking in the member portal), Pusher
+- **License**: Commercial or free-tier services
 
-### npm Packages (Key)
-
-| Package | Version | Purpose |
-|---|---|---|
-| @angular/core | ~10.2.4 | Angular framework |
-| @angular/material | ^10.2.7 | Material UI components |
-| rxjs | 6.6.3 | Reactive extensions |
-| ngx-bootstrap | 5.5.0 | Bootstrap integration |
-| pusher-js | 7.0.2 | Real-time Pusher channels |
-| chart.js | 2.9.4 | Charts |
-| exceljs | 4.4.0 | Excel generation |
-| jspdf | 1.5.3 | PDF generation |
-| openai | — | OpenAI API client |
-| node-thermal-printer | ^2.0.0 | Thermal receipt printing |
-| electron | 3 | Desktop app packaging |
-| gojs | 2.3.17 | Diagram visualization |
-| @kolkov/angular-editor | — | Rich text editor |
-| angular-azure-blob-service | — | Azure Blob uploads |
-| ngx-barcode | — | Barcode rendering |
-
----
-
-## External Dependencies — PHP Repos
-
-### cc_api_manager
-
-| Dependency | How Provided | Purpose |
-|---|---|---|
-| CodeIgniter 3.x | Bundled in `system/` | MVC framework |
-| No Composer packages | — | All deps manually bundled |
-
-### cc_membership_portal
-
-| Dependency | How Provided | Purpose |
-|---|---|---|
-| CodeIgniter 3.x | Bundled in `system/` | MVC framework |
-| Excel.php (PHPExcel variant) | `application/libraries/` | Excel export |
-| M_pdf.php | `application/libraries/` | PDF generation |
-
----
-
-## Runtime Infrastructure Dependencies
-
-| Infrastructure | Used By | Purpose |
-|---|---|---|
-| SQL Server (GolflerF) | golfler_asp_2 | All data storage |
-| Redis | golfler_asp_2 | Session/data cache |
-| Azure Blob Storage | golfler_asp_2 | File storage |
-| Azure Function runtime | golfler_asp_2 (AzureUtilities) | Background processing |
-| Jenkins | golfler_asp_2 | CI/CD deployments |
-| Bitbucket (SSH) | All repos | Source control (`git@bitbucket.org:definelabs/`) |
-| IIS (Windows) | golfler_asp_2 | Web hosting (.NET apps) |
-| Apache (PHP) | cc_api_manager, cc_membership_portal | Web hosting (PHP apps) |
+### Front-end libraries
+- **Version**: Angular 15.2.x, RxJS 6.6.3, Bootstrap 4.3, jQuery (1.7 to 3.4), chart.js 2.9, gojs 3.1
+- **Purpose**: UIs for CCOnline, the MVC admin and the PHP apps
+- **License**: Mostly MIT; gojs and Syncfusion are commercial

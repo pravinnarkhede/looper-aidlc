@@ -1,136 +1,122 @@
-# System Architecture — Golfler / ClubCaddie Platform
+# System Architecture
 
-**Source**: Live codebase scan — `stable-codebase\` (2026-06-10)
-
----
+> Branches analysed: golfler_asp_2, golfler_pos_2, cc_api_manager, cc_membership_portal on release_5_16; sgs-cts-angular on release_v1_17. Sampled analysis.
 
 ## System Overview
 
-Golfler is a monolithic, multi-tenant golf course management platform. The core backend is a single ASP.NET solution (`golfler_asp_2`) exposing two Web APIs — **PosApi** (staff-facing) and **GolferWebAPI** (customer-facing). All business logic lives in the .NET backend; PHP and Angular repos are thin rendering/UI layers that proxy to those APIs.
-
-Multi-tenancy is enforced at the application layer: every database query must include `CourseId`. There is no row-level security at the database level.
-
----
+A monolithic .NET Framework backend (`golfler_asp_2`) exposes two APIs over one shared SQL Server database: **PosApi** for staff and POS clients, and **GolferWebAPI** for customer-facing and mobile clients. Four front ends sit on top: a WPF desktop POS and an Angular web app (both on PosApi), and two thin PHP CodeIgniter apps (both on GolferWebAPI). The PHP apps have no database of their own.
 
 ## Architecture Diagram
 
+```mermaid
+flowchart TB
+    subgraph Staff clients
+        POS[golfler_pos_2 WPF POS]
+        CCO[sgs-cts-angular CCOnline]
+        Mobile[cc_mobile_pos React Native]
+    end
+    subgraph Customer clients
+        Widgets[cc_api_manager iFrames and widgets]
+        Portal[cc_membership_portal]
+        Apps[cc_ios and cc_android]
+    end
+    subgraph Backend golfler_asp_2
+        PosApi[PosApi Web API 2]
+        GolferWebAPI[GolferWebAPI Web API 2]
+        Admin[Golfler MVC admin]
+        Shared[GolflerShared]
+        Model[GolflerDataModel EF6]
+        Jobs[Hangfire jobs and Windows services]
+    end
+    DB[(SQL Server about 431 tables)]
+    POS --> PosApi
+    CCO --> PosApi
+    Mobile --> PosApi
+    Widgets --> GolferWebAPI
+    Portal --> GolferWebAPI
+    Apps --> GolferWebAPI
+    PosApi --> Model
+    GolferWebAPI --> Model
+    Admin --> Model
+    Model --> DB
+    Jobs --> DB
+    PosApi --> Gateways[CardConnect Clover FirstPay Basys Spreedly]
+    PosApi --> Partners[QuickBooks HubSpot MailChimp LightSpeed Jonas]
 ```
-┌─────────────────────────────────────────────────────────────────────┐
-│                        GOLFLER PLATFORM                             │
-│                                                                     │
-│  STAFF CLIENTS                     CUSTOMER CLIENTS                 │
-│  ┌───────────────────┐             ┌───────────────────────────┐    │
-│  │ WPF PosApp        │             │ cc_membership_portal      │    │
-│  │ (golfler_pos_2)   │             │ (PHP CodeIgniter)         │    │
-│  ├───────────────────┤             ├───────────────────────────┤    │
-│  │ Angular CCOnline  │             │ cc_api_manager            │    │
-│  │ (sgs-cts-angular) │             │ (PHP CodeIgniter — iFrame)│    │
-│  ├───────────────────┤             ├───────────────────────────┤    │
-│  │ Golfler Admin MVC │             │ cc_ios / cc_android       │    │
-│  │ (golfler_asp_2)   │             │ (Swift / Kotlin — external)    │
-│  └────────┬──────────┘             └────────────┬──────────────┘    │
-│           │                                     │                   │
-│           ▼                                     ▼                   │
-│  ┌────────────────┐              ┌──────────────────────────┐       │
-│  │   PosApi       │              │     GolferWebAPI         │       │
-│  │ (Web API 2)    │              │  (Web API 2 / .NET 4.6.1)│       │
-│  └────────┬───────┘              └─────────────┬────────────┘       │
-│           │                                    │                    │
-│           └───────────────┬────────────────────┘                    │
-│                           │                                         │
-│           ┌───────────────▼────────────────┐                        │
-│           │  GolflerShared (.projitems)     │                        │
-│           │  GolflerDataModel (EF6 EDMX)   │                        │
-│           └───────────────┬────────────────┘                        │
-│                           │                                         │
-│           ┌───────────────▼────────────────┐                        │
-│           │  SQL Server — GolflerF DB       │                        │
-│           │  431 tables (GF_ prefix)        │                        │
-│           │  Hangfire background jobs       │                        │
-│           └────────────────────────────────┘                        │
-└─────────────────────────────────────────────────────────────────────┘
-```
-
----
 
 ## Component Descriptions
 
-### golfler_asp_2 — Backend (.NET Solution)
-- **Purpose**: All APIs, database schema, and business logic for the platform
-- **Responsibilities**: Staff operations (PosApi), customer/mobile operations (GolferWebAPI), admin portal (Golfler MVC), EF6 data model, shared business logic (GolflerShared), SQL Server schema (GolflerDB)
-- **Dependencies**: SQL Server (GolflerF), Redis cache, Azure Blob Storage, external payment gateways, Hangfire
-- **Type**: Application + Infrastructure
-- **Framework**: ASP.NET MVC 5 / Web API 2, .NET 4.6.1–4.7.2
+### PosApi
+- **Purpose**: Internal staff, POS and admin API.
+- **Responsibilities**: About 305 controllers covering orders, memberships, tee bookings, events, inventory, reports, vouchers. Runs Hangfire jobs.
+- **Dependencies**: GolflerDataModel, GolflerShared (source-shared), SQL Server, payment and partner services.
+- **Type**: Application. .NET Framework 4.7.2.
 
-### golfler_pos_2 — WPF Desktop POS
-- **Purpose**: Staff point-of-sale terminal for course operations
-- **Responsibilities**: Order taking, payments, tee time management, event management, membership operations, reports
-- **Dependencies**: PosApi (HTTP), Telerik UI for WPF 2019.2, BluePay payment gateway
-- **Type**: Application (desktop)
-- **Framework**: WPF/MVVM, .NET 4.7.1
+### GolferWebAPI
+- **Purpose**: Customer, mobile and partner API.
+- **Responsibilities**: About 73 controller files (tee times V2 and V3, orders, events, memberships, vouchers, aggregator integrations). About 162 endpoints, only 7 with auth filters.
+- **Dependencies**: GolflerDataModel, GolflerShared.
+- **Type**: Application. .NET Framework 4.6.1.
 
-### sgs-cts-angular — CCOnline Angular Web App
-- **Purpose**: Web-based staff management interface (CCOnline)
-- **Responsibilities**: POS register, tee sheet, customers, events, reports, settings, on-demand ordering
-- **Dependencies**: PosApi (HTTP via proxy), Angular 10, Angular Material, Pusher (real-time), OpenAI service
-- **Type**: Application (web frontend)
-- **Framework**: Angular 10, TypeScript 4.0.5
+### Golfler (MVC admin)
+- **Purpose**: Staff web portal. 9 controllers, jQuery front end of about 638k lines of JS.
+- **Type**: Application. .NET Framework 4.6.1.
 
-### cc_api_manager — iFrame Booking Widgets (PHP)
-- **Purpose**: Powers online tee time booking iFrames embedded on club websites
-- **Responsibilities**: Booking iFrames, membership sale iFrames, event registration, voucher purchase, online payment flow
-- **Dependencies**: GolferWebAPI (all data via HTTP proxy through API_Model.php), multi-environment constants
-- **Type**: Application (PHP web)
-- **Framework**: CodeIgniter 3.x
+### CourseWebApi
+- **Purpose**: Tee sheet API, deprecated and being consolidated into PosApi.
+- **Type**: Application.
 
-### cc_membership_portal — Customer Self-Service Portal (PHP)
-- **Purpose**: Online member portal for self-service account management
-- **Responsibilities**: Member login, tee time booking, event registration, voucher management, membership usage, bulletin board
-- **Dependencies**: GolferWebAPI + PosApi (via API_Model.php HTTP proxy), Excel.php, M_pdf.php
-- **Type**: Application (PHP web)
-- **Framework**: CodeIgniter 3.x
+### GolflerDataModel and GolflerShared
+- **Purpose**: EF6 database-first models (EDMX, about 668 files) and cross-cutting business logic (84 files).
+- **Type**: Model / Shared.
 
----
+### Satellites in golfler_asp_2
+- POS (older WPF copy), CCU (.NET Core 3.1, HubSpot OAuth callback), CCACHWebhook, VoucherExpirationWindowsService, MaintenanceConsoleApp, AzureUtilities, HubSpotIntegration, RangeExpress, SSRSReportsViewerProxy.
+
+### golfler_pos_2
+- **Purpose**: WPF MVVM desktop POS. Static RestSharp client with about 1,170 methods, one per endpoint. Local SQLite cache. Pusher and WebSocket for realtime.
+- **Dependencies**: PosApi, card terminals (PAX, MagTek), printers.
+- **Type**: Application. .NET Framework 4.7.1.
+
+### sgs-cts-angular
+- **Purpose**: Angular 15 NgModule app. One app module of 2,219 lines, no lazy loading, no state library. Nearly all endpoints live in one 20,080-line service. Electron wrapper for receipt printing.
+- **Dependencies**: PosApi.
+- **Type**: Application.
+
+### cc_api_manager and cc_membership_portal
+- **Purpose**: CodeIgniter 3.1.13 server-rendered MVC with jQuery. 22 controllers each. All data through GolferWebAPI via a curl helper. Hooks for country blocking and CSP.
+- **Dependencies**: GolferWebAPI, Spreedly, 1stPay, reCAPTCHA, social login SDKs.
+- **Type**: Application.
 
 ## Data Flow
 
+```mermaid
+sequenceDiagram
+    participant G as Golfer
+    participant W as Widget or Portal PHP
+    participant A as GolferWebAPI
+    participant D as SQL Server
+    participant P as Payment gateway
+    G->>W: Pick tee time
+    W->>A: hold_tee_time
+    A->>D: Create hold
+    G->>W: Pay
+    W->>P: Tokenise card
+    W->>A: booking and payment
+    A->>P: Charge
+    A->>D: Save booking
+    A-->>W: Receipt data
+    W-->>G: Receipt
 ```
-[Staff] → sgs-cts-angular / golfler_pos_2
-            ↓ HTTP
-          PosApi → GolflerShared → GolflerDataModel → SQL Server (GolflerF)
-
-[Customer] → cc_membership_portal / cc_api_manager / cc_ios / cc_android
-              ↓ HTTP (all data via API_Model.php)
-            GolferWebAPI → GolflerShared → GolflerDataModel → SQL Server (GolflerF)
-
-[Background] → Hangfire (hosted in PosApi)
-               → Membership billing jobs (ClubWideMonthlyMembershipBillingJob, etc.)
-               → AzureUtilities (Azure Functions — GL uploads, background jobs)
-```
-
----
 
 ## Integration Points
 
-- **Payment Gateways**: AuthorizeNet, Braintree, Stripe, BluePay, CardConnect, CloverConnect, Spreedly, BasysCard (all integrated via GolflerShared/Modules)
-- **CRM**: HubSpot (HubSpotIntegration Azure Function), CampaignMonitor, CriticalImpact
-- **Accounting**: QuickBooks Online (QBO OAuth), Oracle, Great Plains (chart of account extensions)
-- **Aggregators**: Forefront, ORCA, LightSpeed, RedWater, X-Golf, XGolf
-- **Push Notifications**: PushSharp (iOS/Android), Firebase, Pusher (real-time channels)
-- **Storage**: Azure Blob (AzureUtilities), SFTP (Renci.SshNet)
-- **PDF/Reports**: IronPdf.Slim 2024.6.1, jsPDF (Angular), pdfmake, M_pdf (PHP)
-- **Range**: Rangefinder, RangeExpress Azure Function
-
----
+- **External APIs**: CardConnect/CardPointe, Basys, Clover, FirstPay, DelieverN, SoundPayments, POSLink, Spreedly (payments); QuickBooks, Jonas Chorum (accounting); HubSpot, MailChimp, Campaign Monitor, SendGrid, Twilio (CRM and messaging); LightSpeed, Aptech, CapPatrol, Reserve with Google, PlayersFirst, XGolf, RangeExpress (partners); Azure OpenAI and Semantic Kernel (AI chat); Google reCAPTCHA, Google and Facebook login.
+- **Databases**: One shared SQL Server (EF6 contexts GolflerEntities and GolflerDataModelEntities, Hangfire storage in the same DB), Azure Cosmos/DocumentDB (log sink), Azure Search, SQLite on the POS client.
+- **Third-party Services**: New Relic, Pusher, HockeyApp (retired), WinSparkle auto-update, Jenkins for deploys.
 
 ## Infrastructure Components
 
-- **CI/CD**: Jenkins (Groovy pipelines in `JenkinsAutomation\PipelineScripts\`)
-  - `ASP_Deployment.groovy` — deploys PosApi, GolferWebAPI, Golfler MVC (selectable per Boolean flags)
-  - `CMDB_Deployment.groovy`, `Multiple_GolferF_Deployment.groovy`, `Single_GolferF_Deployment.groovy`
-  - Source: Bitbucket `git@bitbucket.org:definelabs/golfler_asp_2.git`
-  - Target environment: `CCAZUREDEV2` (dev), plus prod configs
-- **Database**: SQL Server, database `GolflerF`, 431 tables with `GF_` prefix, multi-tenant via `CourseId`
-- **Background Jobs**: Hangfire (hosted in PosApi), Azure Functions (`AzureUtilities`)
-- **Deployment**: Azure Web Deploy / Zip Deploy (publish profiles in `AzureUtilities\Properties\PublishProfiles\`)
-- **IIS**: IIS Express (`applicationhost.config`), production via IIS
+- **CDK Stacks**: None found. No Terraform or CloudFormation.
+- **Deployment Model**: Jenkins scripts (`JenkinsAutomation/`) for the backend, per-client Web.CCnn.config transforms (about 40), PHP apps deployed with Deployer behind nginx, POS updated through WinSparkle. Bitbucket pipelines only mirror repos to GitHub.
+- **Networking**: Per-club PosApi hosts (for example posapi-ccNN.club-caddie.com). PosApi CORS is open to all origins. Not otherwise documented in the repos.

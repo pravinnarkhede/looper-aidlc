@@ -10,6 +10,7 @@ A deterministic, explicit entry point into AIDLC — mirroring `/looper-plan`'s 
 /aidlc                          → run Feature Context Step 1: scan aidlc-docs\ and present the feature picker
 /aidlc CCD-1234                 → resume that feature directly if it exists, otherwise start a new one named CCD-1234
 /aidlc add receipt printing     → start a new feature, deriving a kebab-case name from the description (per Feature Context Step 2b)
+/aidlc bugfix CRB-123           → same as above, pre-selecting the `bugfix` workflow profile (also: `standard`, `full`)
 ```
 
 ## Steps
@@ -18,6 +19,7 @@ A deterministic, explicit entry point into AIDLC — mirroring `/looper-plan`'s 
 2. **No argument** → execute Feature Context **Step 1** (scan `aidlc-docs\`, excluding `reverse-engineering\` and `knowledge-base\`) and present the numbered feature picker exactly as specified there. Wait for the user's selection.
 3. **Argument matches an existing `aidlc-docs\{name}\` folder** (ticket ID or feature name, case-insensitive) → skip the picker, resume that feature directly using its `aidlc-state.md`, same as if the user had picked it from the list.
 4. **Argument doesn't match an existing folder** → treat it as a new feature request and run Feature Context **Step 2b** (ticket-ID detection vs. kebab-case derivation, then the confirm-before-creating prompt).
+   - If the first word of the argument is `bugfix`, `standard`, or `full`, treat it as a pre-selected workflow profile (Feature Context **Step 3b**) and strip it before deriving the feature name. The user still confirms the profile in the confirmation prompt; resumed features keep their recorded profile.
 5. Once the feature is resolved (existing or newly confirmed), continue the normal AIDLC flow from `CLAUDE.md`: Workspace Detection → Reverse Engineering (if applicable) → Requirements Analysis → ... per the Inception Phase section, exactly as if the user had typed their request in plain English.
 
 ## Notes

@@ -1,159 +1,75 @@
-# Business Overview — Golfler / ClubCaddie Platform
+# Business Overview
 
-**Source**: Live codebase scan — `stable-codebase\` (2026-06-10)
-
----
+> Source: stable codebase, 5 repos, analysed 2026-12-04. Sampled analysis, not exhaustive. Business descriptions are inferred from code, folder and class names plus the repos' own docs.
 
 ## Business Context Diagram
 
+```mermaid
+flowchart LR
+    Staff[Club staff] --> POS[POS desktop app]
+    Staff --> CCO[CCOnline web app]
+    Golfer[Golfers and members] --> Widgets[Booking widgets and iFrames]
+    Golfer --> Portal[Member portal]
+    Golfer --> Mobile[Mobile apps]
+    POS --> PosApi[PosApi]
+    CCO --> PosApi
+    Widgets --> GolferWebAPI[GolferWebAPI]
+    Portal --> GolferWebAPI
+    Mobile --> GolferWebAPI
+    PosApi --> DB[(Shared SQL Server database)]
+    GolferWebAPI --> DB
+    PosApi --> Gateways[Payment gateways]
+    GolferWebAPI --> Gateways
+    PosApi --> Partners[Accounting CRM and aggregator partners]
 ```
-┌─────────────────────────────────────────────────────────────────────────┐
-│                     CLUBCADDIE / GOLFLER PLATFORM                       │
-│                   Multi-Tenant Golf Course Management SaaS              │
-├──────────────────────────────┬──────────────────────────────────────────┤
-│      STAFF OPERATIONS        │         CUSTOMER / MEMBER OPERATIONS     │
-│                              │                                          │
-│  • POS Transactions          │  • Online Tee Time Booking              │
-│  • Tee Sheet Management      │  • Membership Self-Service              │
-│  • Inventory / Products      │  • Online Event Registration            │
-│  • Event Management          │  • Voucher Purchase / Redemption        │
-│  • Membership Administration │  • Mobile App (iOS, Android)            │
-│  • Financial Reporting       │  • Customer Portal (web)                │
-│  • Staff Management          │  • iFrame Booking Widgets               │
-│                              │                                          │
-│  TOOLS: WPF PosApp           │  TOOLS: cc_membership_portal            │
-│         CCOnline (Angular)   │           cc_api_manager (iFrames)      │
-│         Admin Portal         │           cc_ios / cc_android           │
-└──────────────────────────────┴──────────────────────────────────────────┘
-                               │
-                ┌──────────────▼──────────────┐
-                │   golfler_asp_2 Backend      │
-                │   (PosApi + GolferWebAPI +   │
-                │    GolflerF SQL Server)      │
-                └─────────────────────────────┘
-```
-
----
 
 ## Business Description
 
-The Golfler / ClubCaddie platform is a multi-tenant SaaS golf course management system used by golf and country clubs to manage all aspects of their operations. Each course (tenant) operates in complete isolation via `CourseId`-scoped data access — there is no row-level security at the database level; multi-tenancy is enforced entirely in application code.
-
-The platform has two distinct audiences:
-- **Staff** (course employees): POS transactions, tee sheet scheduling, inventory, events, memberships, CRM, reporting
-- **Customers/Members** (golfers): Online booking, membership self-service, event registration, vouchers, mobile apps
-
----
-
-## Business Transactions
-
-The following business transactions are implemented across the platform:
-
-### Tee Time & Reservation Management
-- Tee time booking (staff via POS/CCOnline; customer via portal/mobile/iFrame)
-- Lottery/ballot tee sheet allocation
-- Tee sheet management (blocks, holds, walkins)
-- Tee time cancellation, modification, history
-
-### Point of Sale (POS)
-- Order creation — green fees, F&B, pro shop, activities
-- Payment processing (multiple gateways: CardConnect, Clover, AuthorizeNet, Spreedly, Braintree, Stripe, BluePay, FirstPay, BasysCard)
-- Cash payout / cash management
-- Receipt printing (thermal via node-thermal-printer; PDF via IronPdf)
-- On-demand (tablet/QR) ordering
-
-### Membership Management
-- Membership plan administration and pricing
-- Member invoicing and billing (monthly billing, date-specific billing via Hangfire jobs)
-- Member ledger and payment history
-- Membership auto-pay setup
-- Membership application and registration
-- Member minimum spend rules, class types, group rules
-
-### Inventory / Products
-- Product catalog and pricing
-- Tax configuration including tax-inclusive pricing
-- Purchase orders and invoices
-- Inventory adjustment
-
-### Event Management
-- Tournament and event creation (golf leagues, outings, banquets, activities)
-- Online event registration (via cc_api_manager iFrames)
-- Event payment collection
-- Player/golfer management for events
-
-### Customer Relationship Management (CRM)
-- Customer profile management
-- Credit voucher issuance and redemption
-- Punch card management
-- Promo code management
-- Customer wallet (stored payment methods)
-- Email campaigns (HubSpot, CampaignMonitor, CriticalImpact)
-- Bulletin board
-
-### Financial Reporting
-- Chart of accounts (with GL extensions for Great Plains, Oracle, QuickBooks)
-- Journal entry management
-- Reconciliation reports (CardConnect, Clover payment reports)
-- Member financial statements
-
-### Online Self-Service (Customer)
-- Tee time booking (via cc_membership_portal and cc_api_manager iFrames)
-- Membership viewing and management
-- Event registration and payment
-- Voucher purchase and checkout
-- Member directory
-
-### Platform Integrations
-- Third-party aggregators: Forefront, ORCA, LightSpeed, RedWater, X-Golf, XGolf, PlayersFirst
-- Accounting: QuickBooks Online, Great Plains, Oracle
-- Rangefinder integration
-- Cross-club interface (CCInterface — multi-club management)
-- MCO (Management Company Organization) operations
-
----
-
-## Business Dictionary
-
-| Term | Meaning |
-|---|---|
-| **CourseId** | Tenant identifier — every DB query must include it; omitting leaks data across clubs |
-| **GF_** prefix | All database tables have this prefix (e.g. GF_Order, GF_Customer, GF_Settings) |
-| **PosApi** | Staff-facing Web API — used by WPF PosApp, Angular CCOnline, Golfler Admin |
-| **GolferWebAPI** | Customer/mobile-facing Web API — used by PHP portals, iOS, Android |
-| **GolflerShared** | Shared business logic compiled into all .NET projects — payment, booking, utilities |
-| **GolflerDataModel** | EF6 database-first EDMX — single DbContext (`GolflerDataModelEntities`) for all 431 tables |
-| **CCOnline** | The Angular web staff management interface (`sgs-cts-angular`) |
-| **PosApp** | The WPF desktop staff POS terminal (`golfler_pos_2`) |
-| **iFrame** | Booking/membership/event widgets embedded in club websites via `cc_api_manager` |
-| **WebSetting** | Key-value settings table (`GF_Settings`) with constants in `CommonProperties.cs` |
-| **Hangfire** | Background job framework hosted in PosApi — runs membership billing jobs |
-| **GolflerF** | The production SQL Server database name |
-| **Tee Sheet** | The scheduling grid showing tee time availability and bookings |
-| **OnDemand** | Tablet/QR code based ordering (food, beverage, products at the course) |
-| **MCO** | Management Company Organization — multi-club management interface |
-| **CCAZUREDEV2** | Primary dev/staging Azure environment name (seen in Jenkins deploy scripts) |
-
----
+- **Business Description**: Golfler (Club Caddie / Supreme Golf Solutions) is a multi-tenant SaaS platform for golf course and club management. Staff use it all day, so downtime stops payments, check-in and trading. Tenancy hierarchy: Course (CourseId) within Club (ClubId) within Management Company (MCO). Every query is scoped by course or club.
+- **Business Transactions** (system-wide):
+  - Tee times and tee sheet: booking, holds, group bookings, rack and class rates, dynamic pricing, lottery sheets, aggregator and partner feeds (Reserve with Google, PlayersFirst, XGolf).
+  - POS, orders and payments: tabs, split payments, refunds, cash rounding, tips, receipts, payment reconciliation, card terminals.
+  - Food and beverage: menu items and options, kitchen display (KDS), on-demand and online ordering, floor plans, dining reservations.
+  - Memberships: applications, class types with billing schedules, recurring billing, late fees, ledgers, minimum-spend rules, autopay, wallets.
+  - Events and leagues: golf and activity outings, banquets, leagues, event products and finalization.
+  - Vouchers, gift cards and loyalty: credit vouchers, punch cards, loyalty adjustments and expiry.
+  - Discounts and promotions: discounts with schedules and department rules, promo codes.
+  - Inventory and purchasing: inventory, combos, audits, purchase orders and invoices, multi-pricing schedules.
+  - CRM and marketing: customers, groups, tags, email campaigns, bulletin board, HubSpot, MailChimp, Campaign Monitor.
+  - Admin and finance: roles, employee time logs, reports (60+), QuickBooks and Jonas Chorum exports, day-end closing.
+- **Business Dictionary**:
+  - Course / Club / MCO: tenant levels.
+  - Rack rate: standard price. Class rate: price by customer class.
+  - Tee sheet / tee time / block: the booking grid and blocked slots.
+  - Class Type: membership class with a billing schedule.
+  - Punch card: prepaid multi-use pass. Credit voucher: gift card or store credit.
+  - KDS: kitchen display system. Docket: kitchen ticket.
+  - Hold: temporary tee-time reservation before payment.
+  - Starter: course starter screen. Tab: open order.
+  - Interaction: request parameter used as a PHP session id in the iFrame widgets.
+  - GF_ prefix: legacy Golfler table naming.
 
 ## Component Level Business Descriptions
 
-### golfler_asp_2 (Backend)
-- **Purpose**: The entire business logic of the platform. All APIs, all data access, all business rules.
-- **Responsibilities**: POS operations, member management, tee sheet, events, inventory, reporting, payments, integrations, background billing, admin portal
+### golfler_asp_2 (backend)
+- **Purpose**: All business logic, APIs and the database for the platform.
+- **Responsibilities**: PosApi (staff and POS API, about 305 controllers), GolferWebAPI (customer, mobile and partner API, about 73 controllers), Golfler MVC admin portal, background jobs (membership billing, voucher expiry, email), 45+ integrations.
 
-### golfler_pos_2 (WPF POS App)
-- **Purpose**: Staff-facing point-of-sale terminal installed on Windows machines at the course
-- **Responsibilities**: Taking orders, processing payments, managing tee times, checking in golfers, events, membership operations at the counter. Uses 100+ ViewModels and 100+ dialog windows.
+### golfler_pos_2 (WPF POS terminal)
+- **Purpose**: Staff desktop POS at the pro shop, F&B, starter and back office.
+- **Responsibilities**: Sales and tabs, tee sheet and starter, members and CRM, events, payments with card terminals, receipt and kitchen printing, reports.
 
-### sgs-cts-angular (CCOnline Web App)
-- **Purpose**: Web-based staff management interface replacing/complementing the WPF app for browser-based usage
-- **Responsibilities**: Same domain as PosApp but web-based. Notably includes OpenAI integration and Electron packaging capability (can run as desktop app).
+### sgs-cts-angular (CCOnline)
+- **Purpose**: Web staff-management front end, also used on touch-screen terminals.
+- **Responsibilities**: Course and venue settings, 60+ reports, customers and members, events, register, tee sheet, vouchers, KDS, inventory center, integrations setup, AI support assistants (Looper, Gary).
 
-### cc_api_manager (iFrame Booking Widgets)
-- **Purpose**: Provides embeddable HTML iFrames that club websites use to offer online booking to customers
-- **Responsibilities**: Tee time booking iFrame, event registration, membership purchase, voucher purchase, promo code entry, online payment. All data via GolferWebAPI.
+### cc_api_manager
+- **Purpose**: Embeddable booking iFrames, standalone booking widgets and the API Manager admin UI for clubs.
+- **Responsibilities**: Real-time tee-time booking and payment, events, leagues, vouchers, memberships, punch cards, promo codes, activities, iFrame snippet generation.
 
-### cc_membership_portal (Customer Portal)
-- **Purpose**: Customer-facing self-service web portal for existing members
-- **Responsibilities**: Member login, tee sheet viewing/booking, event registration, voucher management, member directory, bulletin board, membership usage tracking. Three generations of controllers coexist (`controllers/`, `controllers_1/`, `controllers_old/`).
+### cc_membership_portal
+- **Purpose**: Online self-service portal for members and customers.
+- **Responsibilities**: Login and signup, bill payment and autopay, saved cards, tee times, activities, events, vouchers, punch cards, directory, bulletin board.
+
+### Not in the analysed set
+- cc_mobile_pos (Flex and FnB), cc_ios and cc_android are consumers of the same APIs and were not cloned in this environment.
