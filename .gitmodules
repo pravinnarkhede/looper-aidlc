@@ -1,0 +1,3 @@
+[submodule "looper-code"]
+	path = looper-code
+	url = git@bitbucket.org:definelabs/looper-code.git
