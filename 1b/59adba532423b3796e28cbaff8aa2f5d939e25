@@ -1,0 +1,24 @@
+.claude/hooks/looper-session-hook.ps1
+  s_f43ce01b98be36::t_0ecb247235b7fd 229
+  s_f43ce01b98be36::t_246a14b2832fc7 94
+  s_f43ce01b98be36::t_ddb6e560bee22c 23-24
+  s_f43ce01b98be36::t_fa43879a791c01 156-178,180-189
+  s_f43ce01b98be36::t_5e67872b9456af 112
+  s_f43ce01b98be36::t_fc3a6dfffdd84e 123-129
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "1b59adba532423b3796e28cbaff8aa2f5d939e25",
+  "prompts": {},
+  "sessions": {
+    "s_f43ce01b98be36": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8478c52e-d497-4182-8c4f-5615a5b66e2f",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Pravin Narkhede <pravin.narkhede@definelabs.com>"
+    }
+  }
+}
