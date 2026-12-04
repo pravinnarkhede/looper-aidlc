@@ -15,6 +15,11 @@
 #   8. The "skip sessions that ran /looper-plan or /looper-implement" check matches the real transcript
 #      shape of a slash-command user message, anchored so mere mentions of the command do not match.
 #   9. One Sessions row per Claude Code session, updated in place on each Stop (tagged [<first 8 chars of session id>]).
+#  10. Bridge layout: when cwd is the workspace root, the RePIT is found one level down, in the single
+#      RePIT-* task folder whose name appears in the transcript (none or several -> no logging).
+#      looper-code\VERSION is resolved from the task folder's parent instead of cwd's parent.
+#  11. The text is given a trailing newline before the Contributors update, so a table at the end of
+#      the file gets its row (the original silently skipped it).
 # Everything else is unchanged. If /looper-initialize overwrites this file, re-apply or re-copy from the bridge repo.
 
 param()
@@ -41,8 +46,25 @@ if (-not $cwd) { exit 0 }
 
 # --- 2. Detect looper context: find a RePIT file in cwd ---
 $repitFiles = @(Get-ChildItem -Path $cwd -Filter "RePIT-*.md" -File -ErrorAction SilentlyContinue)
-if ($repitFiles.Count -eq 0) { exit 0 }
-$repitPath = $repitFiles[0].FullName
+if ($repitFiles.Count -gt 0) {
+    $repitPath = $repitFiles[0].FullName
+} else {
+    # BRIDGE PATCH 10: bridge sessions run from the workspace root, with each RePIT one level down
+    # (RePIT-AIDLC-{feature}-E1\RePIT-AIDLC-{feature}-E1.md). Pick the task workspace this session
+    # actually worked in: the one whose folder name appears in the transcript. Zero or several
+    # matches -> exit, so a cost is never logged to the wrong RePIT.
+    $candidates = @(Get-ChildItem -Path $cwd -Directory -Filter "RePIT-*" -ErrorAction SilentlyContinue | ForEach-Object {
+        Get-ChildItem -Path $_.FullName -Filter "RePIT-*.md" -File -ErrorAction SilentlyContinue | Select-Object -First 1
+    } | Where-Object { $_ })
+    if ($candidates.Count -eq 0) { exit 0 }
+    if (-not ($transcriptPath -and (Test-Path $transcriptPath))) { exit 0 }
+    $transcriptText = Get-Content $transcriptPath -Raw -Encoding UTF8 -ErrorAction SilentlyContinue
+    if (-not $transcriptText) { exit 0 }
+    $matched = @($candidates | Where-Object { $transcriptText.Contains($_.Directory.Name) })
+    if ($matched.Count -ne 1) { exit 0 }
+    $repitPath = $matched[0].FullName
+}
+$taskDir = Split-Path $repitPath -Parent
 
 # --- 3. Skip if this was a looper-plan or looper-implement session (they self-log) ---
 if ($transcriptPath -and (Test-Path $transcriptPath)) {
@@ -58,7 +80,7 @@ if ($transcriptPath -and (Test-Path $transcriptPath)) {
 $author = (& git -C $cwd config user.name 2>$null)
 if (-not $author) { $author = $env:USERNAME }
 
-$versionPath = Join-Path (Split-Path $cwd -Parent) "looper-code\VERSION"
+$versionPath = Join-Path (Split-Path $taskDir -Parent) "looper-code\VERSION"
 $agentVersion = if (Test-Path $versionPath) { (Get-Content $versionPath -Raw -ErrorAction SilentlyContinue).Trim() } else { "?" }
 $agentLabel   = "looper-code v$agentVersion"
 
@@ -195,6 +217,9 @@ foreach ($line in $lines) {
 
 # --- 9. Update ## Contributors table ---
 $fileText       = $outputLines -join "`n"
+# Get-Content drops the final newline; without it a Contributors table at the end of the file never
+# matches the pattern below (or the new row lands above the last one). BRIDGE PATCH 11.
+if (-not $fileText.EndsWith("`n")) { $fileText += "`n" }
 $escapedAuthor  = [regex]::Escape($author)
 $escapedAgent   = [regex]::Escape($agentLabel)
 $escapedModel   = [regex]::Escape($aiModel)

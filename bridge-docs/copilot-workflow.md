@@ -103,12 +103,14 @@ Use `/knowledge-base-update` — it does the extraction and merge inline in the 
 of delegating to a subagent. Review the diff yourself before saving; there's no automatic
 frontmatter/format validation the way the real agent enforces.
 
-## 5. Publishing plans to shared repos
+## 5. Publishing plans (workspace repo)
 
-The push/branch rules in `CLAUDE.md`'s "MANDATORY: Plan Publishing" section are plain git
-operations — they don't depend on Claude Code at all. Follow that section as written, running
-the `git` commands yourself in Copilot's integrated terminal (or any terminal). The one thing to
-watch: confirm with the user before any first push of a new branch, exactly as that section says.
+Plans and docs are committed in this workspace's own repo, on branch `aidlc-docs/{feature-name}`,
+per `CLAUDE.md`'s "MANDATORY: Plan Publishing" section. Those are plain git operations that don't
+depend on Claude Code: run the `git` commands yourself in Copilot's integrated terminal (or any
+terminal). Commit after each approved stage and each phase. Confirm with the user before any push
+(Claude Code asks on every `git push`; Copilot has no such gate, so treat it as a hard rule), and
+never push to `looper-code`.
 
 ---
 
