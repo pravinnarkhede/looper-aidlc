@@ -40,7 +40,7 @@ Workspace customisations that must survive vendor updates live at: `bridge-docs\
 ### Looper Harness
 The Looper harness is pre-installed — commands are in `.claude\commands\`, agents in `.claude\agents\`, hooks in `.claude\hooks\`.
 The Looper codebase is at `looper-code\` (used for workspace convention, artifacts, and templates).
-The Looper session hook is pre-wired in `.claude\settings.json` pointing to `looper-code\hooks\looper-session-hook.ps1`.
+The Looper session hook is pre-wired in `.claude\settings.json` pointing to `.claude\hooks\looper-session-hook.ps1` — a bridge-patched copy of `looper-code\hooks\looper-session-hook.ps1` that runs under Windows PowerShell 5.1 (the upstream script does not parse there). Do not repoint it at the `looper-code\` copy unless that copy has been fixed upstream; `/looper-initialize` may overwrite the patched file, so re-check it after running that command.
 
 ### Bridge State
 `bridge-docs\bridge-config.md` — tracks all features and their AIDLC + Looper progress.
