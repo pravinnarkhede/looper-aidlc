@@ -198,15 +198,17 @@ Reference these throughout the workflow execution.
 
 Scan extensions from `.aidlc-rule-details\extensions\` (all extensions are local to this workspace):
 
-- For all extensions with a `*.opt-in.md` file: load only the opt-in file at session start; load full rules only after the user opts in during Requirements Analysis
+- For the Looper extension (the only active opt-in): load only the opt-in file at session start; load full rules only after the user opts in during Requirements Analysis
+
+**PERMANENTLY DISABLED (user decision — overrides `requirements-analysis.md` Step 6 "scan all `*.opt-in.md` files")**: Security Baseline, Property-Based Testing, and Resiliency Baseline are **permanently opted OUT for every feature**. Do NOT load their opt-in files, do NOT include their opt-in questions in the Requirements Analysis clarifying-questions file, do NOT load their full rules files, and do NOT mention them to the user. Record them in each feature's `aidlc-state.md` as `Opted Out (workspace default)`. Only re-enable if the user explicitly asks.
 
 Opt-in extensions and when they apply:
 | Extension | Opt-in file | Full rules file | When enforced |
 |-----------|-------------|-----------------|---------------|
 | Looper (Construction) | `bridge-docs\bridge-overrides\looper-opt-in.md` | `.aidlc-rule-details\extensions\looper\looper.md` | After user opts in — replaces AIDLC Code Generation |
-| Security Baseline | `.aidlc-rule-details\extensions\security\baseline\security-baseline.opt-in.md` | `.aidlc-rule-details\extensions\security\baseline\security-baseline.md` | After user opts in — all phases |
-| Property-Based Testing | `.aidlc-rule-details\extensions\testing\property-based\property-based-testing.opt-in.md` | `.aidlc-rule-details\extensions\testing\property-based\property-based-testing.md` | After user opts in — Construction phase |
-| Resiliency Baseline | `.aidlc-rule-details\extensions\resiliency\baseline\resiliency-baseline.opt-in.md` | `.aidlc-rule-details\extensions\resiliency\baseline\resiliency-baseline.md` | After user opts in — all phases (blocking rules) |
+| ~~Security Baseline~~ | DISABLED | DISABLED | Never |
+| ~~Property-Based Testing~~ | DISABLED | DISABLED | Never |
+| ~~Resiliency Baseline~~ | DISABLED | DISABLED | Never |
 
 All paths above are given in full — do not treat them as relative to any other path mentioned nearby (e.g. they are **not** relative to "Scan extensions from `.aidlc-rule-details\extensions\`" above; that line only names the directory to scan, not a base to resolve these against).
 
