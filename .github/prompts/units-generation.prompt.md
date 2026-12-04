@@ -10,3 +10,8 @@ Follow #file:../../.aidlc-rule-details/inception/units-generation.md exactly as 
 **Two-part stage** — do not collapse the gates: Part 1 (Planning, ending in explicit plan approval at Step 9) then Part 2 (Generation, ending in explicit approval of the generated units at Step 17).
 
 **This stage's output feeds directly into the Bridge Handoff Protocol** if Looper was opted in — each unit here becomes one RePIT phase (see `/looper-plan`'s prompt file and `CLAUDE.md`'s "Bridge Handoff Protocol" section).
+
+## Bridge rules for this stage
+
+Workspace rules in #file:../../CLAUDE.md override the rule file above where they differ. For this stage:
+- Whether this stage runs by default depends on the feature's profile (#file:../../bridge-docs/bridge-overrides/workflow-profiles.md).

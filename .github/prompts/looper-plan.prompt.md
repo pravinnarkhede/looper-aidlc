@@ -56,3 +56,8 @@ If a Jira ticket is involved and Atlassian MCP tools are available in this sessi
 - Do not start implementing the RePIT in this prompt — planning only.
 - Never write to the stable-codebase mirror — it's read-only reference.
 - If a change looks like it'll exceed 300 lines or 5 files, or touches payments, flag it rather than plan around it silently.
+
+## Bridge rules for this stage
+
+Workspace rules in #file:../../CLAUDE.md override the rule file above where they differ. For this stage:
+- Pass #file:../../bridge-docs/bridge-overrides/brownfield-safeguards.md and #file:../../bridge-docs/bridge-overrides/construction-guardrails.md as context: the RePIT includes a blast-radius analysis in research, a baseline task at the start of Phase 1, a baseline comparison in the final test phase, test depth per the feature's profile, and no phase lowers a coverage or quality target.

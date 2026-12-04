@@ -42,6 +42,7 @@ git branch, and RePIT filename for that feature — never invent a different slu
   (`aidlc-state.md`, `audit.md`, `bridge-config.md`, RePIT docs). Always use paths relative to the
   workspace root — the workspace can be relocated or cloned onto another machine.
 - Never edit `looper-code\` (sole exception: the Release Branch column of `artifacts\project-structure.md`, committed locally, never left uncommitted, never pushed from this workspace) or `looper-code-artifacts\stable-codebase\` (read-only mirror).
+- Extensions: only Looper is offered (opt-in at Requirements Analysis). Security Baseline, Property-Based Testing and Resiliency Baseline are permanently opted out — never load their files or ask about them; record them as `Opted Out (workspace default)`.
 - Behaviour presets and safeguards live in `bridge-docs\bridge-overrides\`: `workflow-profiles.md` (bugfix/standard/full), `brownfield-safeguards.md`, `reverse-engineering-freshness.md`, `requirements-corner-checklist.md`, `design-decision-records.md`, `construction-guardrails.md`. Read the relevant one at the matching stage.
 - Plans and docs are committed in this workspace repo (`aidlc-docs\`, the RePIT `.md`, `bridge-docs\`),
   on branch `aidlc-docs/{feature-name}`. Never commit the cloned project repos (`golfler_asp_2`,

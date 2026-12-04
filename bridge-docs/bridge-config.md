@@ -76,6 +76,6 @@ FEATURE BLOCK TEMPLATE — copy this for each new feature:
 | Extension | Type | Status |
 |-----------|------|--------|
 | Looper (Construction) | Opt-in | Presented at Requirements Analysis per feature |
-| Security Baseline | Opt-in | Asked per feature at Requirements Analysis |
-| Property-Based Testing | Opt-in | Asked per feature at Requirements Analysis |
-| Resiliency Baseline | Opt-in | Asked per feature at Requirements Analysis |
+| Security Baseline | Disabled | Opted out (workspace default) — never asked; see CLAUDE.md Extensions Loading |
+| Property-Based Testing | Disabled | Opted out (workspace default) — never asked; see CLAUDE.md Extensions Loading |
+| Resiliency Baseline | Disabled | Opted out (workspace default) — never asked; see CLAUDE.md Extensions Loading |

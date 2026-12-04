@@ -68,9 +68,10 @@ in each prompt file: `.aidlc-rule-details\common\process-overview.md`, `content-
 per-stage — Copilot Chat won't retain them across separate chat windows the way a loaded system
 prompt would, but within one ongoing chat they stay in context.
 
-**Extension opt-in** (Looper, Security Baseline, Property-Based Testing, Resiliency Baseline):
-during Requirements Analysis, the relevant `*.opt-in.md` file needs reading (Looper's is at
-`bridge-docs\bridge-overrides\looper-opt-in.md`, not the vendor path). `requirements-analysis.prompt.md`
+**Extension opt-in** (Looper only): during Requirements Analysis, read Looper's opt-in file at
+`bridge-docs\bridge-overrides\looper-opt-in.md` (not the vendor path). Security Baseline,
+Property-Based Testing and Resiliency Baseline are permanently opted out in this workspace —
+never ask about them; record them in `aidlc-state.md` as `Opted Out (workspace default)`. `requirements-analysis.prompt.md`
 covers this, but the decision still needs recording in `{FEATURE_ROOT}\aidlc-state.md` by hand.
 
 **Profiles and safeguards** — Copilot has no auto-loader for these, so open the relevant file in

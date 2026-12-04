@@ -72,7 +72,7 @@ Update this file whenever a feature is created or its unit status changes.
 - **RePIT (Path B / Looper)**: after `/looper-plan` creates or updates the RePIT, and after each phase completes in `/looper-implement` — commit the RePIT `.md`.
 - **Never** commit the cloned project repos (`golfler_asp_2`, `sgs-cts-angular`, etc.) or anything under `looper-code-artifacts\stable-codebase\`; the `.gitignore` already excludes them — do not override it.
 
-**Committing is routine; pushing is a shared-system action.** Commit locally as above. Confirm with the user before the first push of a new branch, and before any push the user has not already approved for this feature. `.claude\settings.json` asks for confirmation on every `git push*` and denies force-push, `--delete`, and `--mirror`. **Never force-push.** If a push fails after one retry (network, auth, remote down), do not block the session: tell the user the work is committed locally and not yet pushed, then continue.
+**Committing is routine; pushing is a shared-system action.** Commit locally as above. Confirm with the user before the first push of a new branch, and before any push the user has not already approved for this feature. `.claude\settings.json` asks for confirmation on every `git push*` and denies force-push, `--delete`, and `--mirror`, for both the Bash and PowerShell tools. Those rules match the start of a command only, so a form such as `git -C <path> push` or a script that pushes later in its body is not caught: the confirm-before-push rule is yours to keep, not just the settings file's. **Never force-push.** If a push fails after one retry (network, auth, remote down), do not block the session: tell the user the work is committed locally and not yet pushed, then continue.
 
 **To resume on another machine**: pull the feature's branch of this workspace repo (it contains `aidlc-docs\{feature-name}\`, `aidlc-docs\knowledge-base\`, the RePIT `.md`, `bridge-docs\`), then re-clone the project repos listed in `construction\repo-setup.md` (Path A) or the RePIT's repo list (Path B) as siblings inside the task-workspace folder — same as Repo Setup / Step 1 of the Bridge Handoff Protocol describe for a fresh run.
 
@@ -272,6 +272,7 @@ Execute all applicable AIDLC Inception stages. Load each stage's rules from `.ai
 ## Workspace Detection (ALWAYS)
 1. Log initial user request in `{FEATURE_ROOT}\audit.md`
 2. Load and execute `inception\workspace-detection.md`
+   - When it creates `{FEATURE_ROOT}\aidlc-state.md`, fill its template fields to match this workspace: **Workspace Root** = `.` (the workspace root, relative — never the absolute path the template asks for, per [Workspace Root Resolution](#workspace-root-resolution-never-hardcode-it)); **Application Code** = `AIDLC-{feature-name}\` (Path A) or `RePIT-AIDLC-{feature-name}-E1\` (Path B) — not the workspace root; write "decided at Requirements Analysis" until the Looper opt-in is answered. Also record the `Workflow Profile` (Step 3b).
 3. Check for existing `{FEATURE_ROOT}\aidlc-state.md` (resume if found)
 4. Determine brownfield vs greenfield:
    - **Greenfield**: no repos needed — proceed normally
