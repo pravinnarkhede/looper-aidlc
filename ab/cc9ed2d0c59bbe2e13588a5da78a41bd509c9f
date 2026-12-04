@@ -1,0 +1,21 @@
+SETUP.md
+  s_f43ce01b98be36::t_868c6dbb159428 121
+CLAUDE.md
+  s_f43ce01b98be36::t_9c8b7ecb29321d 43
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "abcc9ed2d0c59bbe2e13588a5da78a41bd509c9f",
+  "prompts": {},
+  "sessions": {
+    "s_f43ce01b98be36": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8478c52e-d497-4182-8c4f-5615a5b66e2f",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Pravin Narkhede <pravin.narkhede@definelabs.com>"
+    }
+  }
+}
