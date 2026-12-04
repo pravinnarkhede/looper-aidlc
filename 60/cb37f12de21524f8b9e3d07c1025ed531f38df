@@ -1,0 +1,19 @@
+CLAUDE.md
+  s_762d2c531851e8::t_bb34acce7fc16b 201-203,209-211
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "60cb37f12de21524f8b9e3d07c1025ed531f38df",
+  "prompts": {},
+  "sessions": {
+    "s_762d2c531851e8": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "939ceed2-5fbe-441a-bf1b-b5fab2da1b0b",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Pravin Narkhede <pravin.narkhede@definelabs.com>"
+    }
+  }
+}
