@@ -1,0 +1,23 @@
+.claude/hooks/knowledge-base-reminder-hook.ps1
+  s_f43ce01b98be36::t_3c1a3ee47a3ed7 19-20
+  s_f43ce01b98be36::t_b580285d6bd51a 41-48
+bridge-docs/bridge-config.md
+  s_f43ce01b98be36::t_6f6cab3f10bb3b 54,56-59
+  s_f43ce01b98be36::t_ca4452c99007c1 61
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "723f9a19034475bb015427c61dac6a708bbef4ff",
+  "prompts": {},
+  "sessions": {
+    "s_f43ce01b98be36": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8478c52e-d497-4182-8c4f-5615a5b66e2f",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Pravin Narkhede <pravin.narkhede@definelabs.com>"
+    }
+  }
+}
