@@ -27,7 +27,7 @@ The Looper extension (`looper\looper.md`) is **opt-in** — presented during Req
 ### Bridge Overrides
 Workspace customisations that must survive vendor updates live at: `bridge-docs\bridge-overrides\`
 - `looper-opt-in.md` — Looper opt-in prompt (authoritative — do not read from `.aidlc-rule-details\extensions\looper\`)
-- `workspace-repos.md` — which repos to select when `/looper-setup` asks (do not edit `looper-code\artifacts\project-structure.md`)
+- `workspace-repos.md` — which repos to select when `/looper-setup` asks, and how release branches are kept current. Release branches live in `looper-code\artifacts\project-structure.md`, which Looper's own commands read as their single source of truth: change that column only as a **committed change in the `looper-code` repo** (procedure in `workspace-repos.md` → "Release branches"), never leave `looper-code\` with uncommitted edits
 - `workflow-profiles.md` — `bugfix` / `standard` / `full` presets; authoritative for the default run/skip of each stage (see Feature Context Step 3b)
 - `brownfield-safeguards.md` — blast radius, test baseline, post-change validation, rollback note (Path A Code Generation / Build & Test; passed to `/looper-plan` as context on Path B)
 - `reverse-engineering-freshness.md` — per-repo HEAD check that decides reuse vs refresh of `aidlc-docs\reverse-engineering\`
@@ -673,7 +673,7 @@ These require restructuring live shared infrastructure (the `aidlc-docs`/`looper
 │   ├── golfler_asp_2\                  ← repos identified in Application Design/Units Generation, cloned here as siblings
 │   └── golfler_pos_2\
 │
-├── looper-code\                        ← Looper harness (do not edit)
+├── looper-code\                        ← Looper harness (own git repo; only edit = the Release Branch column of artifacts\project-structure.md, as a commit)
 └── looper-code-artifacts\              ← stable codebase mirror (set up via /looper-setup)
     └── stable-codebase\
 ```

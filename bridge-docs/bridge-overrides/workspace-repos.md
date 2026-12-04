@@ -1,7 +1,7 @@
 # Workspace Repo Selection
 
 **Override location**: `bridge-docs\bridge-overrides\` — workspace customisation, not a vendor file.  
-**Do not edit** `looper-code\artifacts\project-structure.md` — that file is managed by upstream Looper updates.
+**Repo selection lives here, not in** `looper-code\artifacts\project-structure.md`. That file is the upstream manifest of every repo and its release branch; it is read directly by `/looper-plan`, `/looper-implement` and `/looper-artifacts-setup`, so **release branches are updated there** — see "Release branches" below. Never leave it as an uncommitted edit.
 
 ---
 
@@ -55,5 +55,19 @@ golfler_asp_2, golfler_pos_2, sgs-cts-angular, cc_api_manager, cc_membership_por
 
 - To add a repo: add a row to the "included" table above
 - To remove a repo: move it to the "excluded" table
-- Never edit `looper-code\artifacts\project-structure.md` — that is the upstream vendor manifest
+- Repo *selection* is decided here; do not add or remove repos in `looper-code\artifacts\project-structure.md` to change what this workspace clones (release-branch updates are the only edit, see below)
 - If a new repo is added upstream (new row in `project-structure.md`), decide here whether to include it
+
+---
+
+## Release branches
+
+`looper-code\artifacts\project-structure.md` (`## Repository Overview`, `Release Branch` column) is what Looper uses for the base branch of every repo: `/looper-artifacts-setup` checks the stable mirror out at it, `/looper-plan` and `/looper-implement` branch from it, and AIDLC Repo Setup reads it. It is also how the upstream team keeps branches current (their history is commits that change this column). So update it there, but as a proper change:
+
+1. **Edit only the `Release Branch` column.** Upstream's own bumps also update the illustrative base-branch block in `commands\looper-plan.md`; that block says it is illustrative, so sync it only if you want the two to match.
+2. **Commit it inside `looper-code\`** on a named branch — never leave the submodule dirty and never work on a detached HEAD. Use the upstream message style, for example `docs(project-structure): bump stable branches to release_5_16 / release_v1_17`.
+3. **Publish it** to the shared `looper-code` remote the way the team does (a direct commit to `master` for a single-repo bump, or a `release_0_7_x` branch merged to `master` with a version bump for a full refresh). Pushing is a shared-system action — confirm with the user first.
+4. **Then record the new submodule commit** in this workspace repo (a commit that updates the `looper-code` pointer). Do not do this before step 3: a pointer to an unpushed commit cannot be fetched by teammates.
+5. **Refresh the mirror and the analysis**: re-run `/looper-artifacts-setup` so `looper-code-artifacts\stable-codebase\` matches, then let the reverse-engineering freshness check (`reverse-engineering-freshness.md`) report which repos are BEHIND.
+
+Do not store the branch table anywhere else in this workspace; a second copy goes stale.
