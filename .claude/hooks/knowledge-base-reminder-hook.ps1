@@ -16,6 +16,8 @@
 # change increases the number of completion markers:  [x]  /  Complete  /  Testing  /  Approved.
 #   - Edit:  compares old_string with new_string (what actually changed).
 #   - Write: compares the new content with the version at git HEAD (empty if untracked).
+# Lines that only list allowed values (containing " / " or a middle dot, or the status legends) are not
+# counted, so creating a feature block from the bridge-config template does not fire.
 # Edits that leave the marker count unchanged or lower (legend lines, wording, moving a unit back
 # to In Progress) are silent. ASCII-only so it parses under Windows PowerShell 5.1.
 #
@@ -36,7 +38,14 @@ if (-not $isTrigger) { exit 0 }
 $markerPattern = '(?i)\[x\]|\bComplete\b|\bTesting\b|\bApproved\b'
 function Get-MarkerCount([string]$text) {
     if (-not $text) { return 0 }
-    return ([regex]::Matches($text, $markerPattern)).Count
+    $count = 0
+    foreach ($line in ($text -split "`r?`n")) {
+        # Skip lines that only LIST the allowed values (legends and "A / B / Complete" option lists):
+        # they mention "Complete" without anything being complete.
+        if ($line -match ' / ' -or $line -match [char]0x00B7 -or $line -match '(?i)status values|\*\*unit status\*\*') { continue }
+        $count += ([regex]::Matches($line, $markerPattern)).Count
+    }
+    return $count
 }
 
 $newCount = 0

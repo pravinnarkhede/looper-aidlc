@@ -51,14 +51,14 @@ FEATURE BLOCK TEMPLATE — copy this for each new feature:
 | Stage | Status | Output |
 |-------|--------|--------|
 | Workspace Detection | — | — |
-| Reverse Engineering | Shared / Skipped | `aidlc-docs\reverse-engineering\` |
+| Reverse Engineering | — | `aidlc-docs\reverse-engineering\` |
 | Requirements Analysis | — | `aidlc-docs\{feature-name}\inception\requirements\` |
-| User Stories | Skipped | `aidlc-docs\{feature-name}\inception\user-stories\` |
-| Workflow Planning | Complete | `aidlc-docs\{feature-name}\inception\plans\` |
-| Application Design | Skipped | `aidlc-docs\{feature-name}\inception\application-design\` |
-| Units Generation | Skipped | `aidlc-docs\{feature-name}\inception\units-generation\` |
+| User Stories | — | `aidlc-docs\{feature-name}\inception\user-stories\` |
+| Workflow Planning | — | `aidlc-docs\{feature-name}\inception\plans\` |
+| Application Design | — | `aidlc-docs\{feature-name}\inception\application-design\` |
+| Units Generation | — | `aidlc-docs\{feature-name}\inception\units-generation\` |
 
-**Stage Status Values**: `—` · `In Progress` · `Complete` · `Skipped`
+**Stage Status Values**: `—` · `In Progress` · `Complete` · `Skipped` (Reverse Engineering: `Reused` · `Refreshed` · `Skipped`, per the freshness check). Every stage starts at `—`; the workflow profile decides which ones run.
 
 #### Unit → RePIT Mapping
 
