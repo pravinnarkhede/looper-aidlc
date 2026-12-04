@@ -1,0 +1,31 @@
+HOW-TO-USE.md
+  s_f43ce01b98be36::t_7ac6e9b922fe4e 400-411
+bridge-docs/bridge-overrides/workspace-repos.md
+  s_f43ce01b98be36::t_2c2f7fb8afe4bf 69-70
+aidlc-docs/reverse-engineering/reverse-engineering-timestamp.md
+  s_f43ce01b98be36::t_2c2f7fb8afe4bf 24
+.github/copilot-instructions.md
+  s_f43ce01b98be36::t_0c1dad300e725f 30
+  s_f43ce01b98be36::t_aa168b0387d4d9 44-45
+SETUP.md
+  s_f43ce01b98be36::t_7ac6e9b922fe4e 125-127
+  s_f43ce01b98be36::t_f644e57cc5c186 122-124
+bridge-docs/copilot-workflow.md
+  s_f43ce01b98be36::t_7ac6e9b922fe4e 76-81
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "f38c511fd1a29a9e083ecf1b4fbef83324d3499f",
+  "prompts": {},
+  "sessions": {
+    "s_f43ce01b98be36": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8478c52e-d497-4182-8c4f-5615a5b66e2f",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Pravin Narkhede <pravin.narkhede@definelabs.com>"
+    }
+  }
+}
