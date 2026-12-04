@@ -40,7 +40,7 @@ Workspace customisations that must survive vendor updates live at: `bridge-docs\
 ### Looper Harness
 The Looper harness is pre-installed — commands are in `.claude\commands\`, agents in `.claude\agents\`, hooks in `.claude\hooks\`.
 The Looper codebase is at `looper-code\` (used for workspace convention, artifacts, and templates).
-The Looper session hook is pre-wired in `.claude\settings.json` pointing to `.claude\hooks\looper-session-hook.ps1` — a bridge-patched copy of `looper-code\hooks\looper-session-hook.ps1` that runs under Windows PowerShell 5.1 (the upstream script does not parse there). Do not repoint it at the `looper-code\` copy unless that copy has been fixed upstream; `/looper-initialize` may overwrite the patched file, so re-check it after running that command.
+The Looper session hook is pre-wired in `.claude\settings.json` pointing to `.claude\hooks\looper-session-hook.ps1` — a bridge-patched copy of `looper-code\hooks\looper-session-hook.ps1` that runs under Windows PowerShell 5.1 (the upstream script does not parse there). Do not repoint it at the `looper-code\` copy unless that copy has been fixed upstream; `/looper-initialize` copies the upstream version over it (it is the only bridge-patched file that command replaces; it never touches `settings.json` hook paths, the permission rules it adds are only additive, and it does not copy `aidlc.md`, `knowledge-base-*`, `build-checker` or `bridge-jira-sync`). After running it, run `git diff --stat .claude\hooks` and, if `looper-session-hook.ps1` changed, restore it with `git checkout -- .claude/hooks/looper-session-hook.ps1`.
 
 ### Bridge State
 `bridge-docs\bridge-config.md` — tracks all features and their AIDLC + Looper progress.

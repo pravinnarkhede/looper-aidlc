@@ -118,7 +118,7 @@ Without an `.opt-in.md` file, it is always enforced.
 → Run `/looper-setup` and enter `y` when asked about stable codebase provisioning
 
 **Session cost not logging**
-→ Check that `.claude\settings.json` Stop hook path points at `.claude\hooks\looper-session-hook.ps1` (the bridge-patched copy that parses under Windows PowerShell 5.1; the original in `looper-code\hooks\` does not) and that the session was started from the workspace root, since the path is relative. Also confirm the file still contains the `Get-Num` helper — `/looper-initialize` can overwrite it with the upstream version
+→ Check that `.claude\settings.json` Stop hook path points at `.claude\hooks\looper-session-hook.ps1` (the bridge-patched copy that parses under Windows PowerShell 5.1; the original in `looper-code\hooks\` does not) and that the session was started from the workspace root, since the path is relative. Also confirm the file still contains the `Get-Num` helper — `/looper-initialize` overwrites it with the upstream version. After running that command, check `git diff --stat .claude\hooks`; if `looper-session-hook.ps1` shows as changed, restore the patched copy with `git checkout -- .claude/hooks/looper-session-hook.ps1`. Nothing else the command copies is bridge-patched (only `looper-plan.md`'s illustrative example block differs, harmlessly)
 
 ---
 
