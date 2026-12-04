@@ -21,7 +21,7 @@ Not analysed: cc_mobile_pos (Flex and FnB), cc_ios, cc_android (not in this envi
 - One analysis agent per repo; business descriptions are inferred from names and the repos' own docs.
 - Figures taken from repo docs are marked "(doc)" in the artifacts. The golfler_asp_2 "about 200k lines" figure is an estimate; its EF model count differs slightly between two counting methods.
 - sgs-cts-angular spec files were not opened, so real test coverage is unknown.
-- Branch values come from `looper-code\artifacts\project-structure.md` as edited in this workspace (uncommitted, newer than the upstream table).
+- Branch values come from `looper-code\artifacts\project-structure.md` as edited in this workspace (committed locally in `looper-code` as 732fc0d, not pushed; newer than the upstream table).
 
 ## Artifacts Generated
 - [x] business-overview.md

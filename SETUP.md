@@ -119,3 +119,9 @@ Without an `.opt-in.md` file, it is always enforced.
 
 **Session cost not logging**
 → Check that `.claude\settings.json` Stop hook path points at `.claude\hooks\looper-session-hook.ps1` (the bridge-patched copy that parses under Windows PowerShell 5.1; the original in `looper-code\hooks\` does not) and that the session was started from the workspace root, since the path is relative. Also confirm the file still contains the `Get-Num` helper — `/looper-initialize` can overwrite it with the upstream version
+
+---
+
+## Workspace Overrides
+
+Workspace-specific rules live in `bridge-docs\bridge-overrides\` and survive vendor updates: `looper-opt-in.md`, `workspace-repos.md`, `workflow-profiles.md`, `brownfield-safeguards.md`, `reverse-engineering-freshness.md`, `requirements-corner-checklist.md`, `design-decision-records.md`, `construction-guardrails.md`. `CLAUDE.md` points to each one at the stage where it applies. Release branches are changed only in `looper-code\artifacts\project-structure.md` (Release Branch column, local commit, never pushed from here) — see `workspace-repos.md`.

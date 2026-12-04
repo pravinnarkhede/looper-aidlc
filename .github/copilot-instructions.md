@@ -27,7 +27,7 @@ bridge-docs\bridge-config.md      single source of truth for feature + unit/phas
 bridge-docs\bridge-overrides\     workspace-specific overrides (opt-in prompts, repo selection) — survive upstream updates, do not merge vendor content into these
 RePIT-AIDLC-{feature-name}-E1\    Looper task workspace + cloned repos for a feature (only exists if Looper was opted in)
 AIDLC-{feature-name}\             clone folder for AIDLC-native construction (only exists if Looper was NOT opted in)
-looper-code\                      Looper harness — vendor code, do not edit
+looper-code\                      Looper harness — vendor code; only edit is the Release Branch column of artifacts\project-structure.md, as a local commit (push is disabled)
 looper-code-artifacts\            read-only stable codebase mirror — never edit, never clone changes on top of it
 .aidlc-rule-details\              bundled AIDLC rule files — reference only, Claude Code loads these automatically per stage; Copilot has no equivalent auto-loader (see below)
 ```
@@ -41,7 +41,8 @@ git branch, and RePIT filename for that feature — never invent a different slu
 - Never write an absolute path (containing the workspace root) into any tracked `.md` state file
   (`aidlc-state.md`, `audit.md`, `bridge-config.md`, RePIT docs). Always use paths relative to the
   workspace root — the workspace can be relocated or cloned onto another machine.
-- Never edit `looper-code\` or `looper-code-artifacts\stable-codebase\` — both are read-only vendor/mirror content.
+- Never edit `looper-code\` (sole exception: the Release Branch column of `artifacts\project-structure.md`, committed locally, never left uncommitted, never pushed from this workspace) or `looper-code-artifacts\stable-codebase\` (read-only mirror).
+- Behaviour presets and safeguards live in `bridge-docs\bridge-overrides\`: `workflow-profiles.md` (bugfix/standard/full), `brownfield-safeguards.md`, `reverse-engineering-freshness.md`, `requirements-corner-checklist.md`, `design-decision-records.md`, `construction-guardrails.md`. Read the relevant one at the matching stage.
 - Never push the cloned project repos (`golfler_asp_2`, `sgs-cts-angular`, etc.) to the shared
   `aidlc-docs` or `looper-code` plan repos — only the plan/doc folders belong there.
 - Never generate or modify content under `bridge-docs\bridge-overrides\` from a vendor update —

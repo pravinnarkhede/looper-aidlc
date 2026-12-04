@@ -66,8 +66,8 @@ golfler_asp_2, golfler_pos_2, sgs-cts-angular, cc_api_manager, cc_membership_por
 
 1. **Edit only the `Release Branch` column.** Upstream's own bumps also update the illustrative base-branch block in `commands\looper-plan.md`; that block says it is illustrative, so sync it only if you want the two to match.
 2. **Commit it inside `looper-code\`** on a named branch — never leave the submodule dirty and never work on a detached HEAD. Use the upstream message style, for example `docs(project-structure): bump stable branches to release_5_16 / release_v1_17`.
-3. **Publish it** to the shared `looper-code` remote the way the team does (a direct commit to `master` for a single-repo bump, or a `release_0_7_x` branch merged to `master` with a version bump for a full refresh). Pushing is a shared-system action — confirm with the user first.
-4. **Then record the new submodule commit** in this workspace repo (a commit that updates the `looper-code` pointer). Do not do this before step 3: a pointer to an unpushed commit cannot be fetched by teammates.
+3. **Publishing is manual and needs your approval.** Pushing to the shared `looper-code` remote is disabled in this workspace (push URL set to `PUSH-DISABLED-from-bridge-workspace`), so the commit stays local. If the team wants it shared, the user pushes it deliberately from a separate clone, the way the team does (a direct commit to `master` for a single-repo bump, or a `release_0_7_x` branch merged to `master` with a version bump for a full refresh). Never re-enable the push URL without asking.
+4. **Recording the new submodule commit** in this workspace repo is skipped while the commit is unpushed (a pointer to an unpushed commit cannot be fetched by teammates); `submodule.looper-code.ignore=all` keeps the workspace clean meanwhile.
 5. **Refresh the mirror and the analysis**: re-run `/looper-artifacts-setup` so `looper-code-artifacts\stable-codebase\` matches, then let the reverse-engineering freshness check (`reverse-engineering-freshness.md`) report which repos are BEHIND.
 
 Do not store the branch table anywhere else in this workspace; a second copy goes stale.

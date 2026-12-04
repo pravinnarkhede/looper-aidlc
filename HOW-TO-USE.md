@@ -397,3 +397,15 @@ You don't need to do anything — it runs automatically. The only time you'd run
 - **If Looper pauses on a `[Human]` task**, it's telling you exactly what to check manually — do that, then reply `"done"`.
 - **If you're unsure which path to use**, default to describing the feature in plain English — AIDLC will start and ask you the right questions, including whether to bring in Looper.
 - **Nothing is lost if you close the session.** Both tools save their progress to files, so you can resume anytime by starting a new session and asking to continue.
+
+
+## Workspace overrides (profiles and safeguards)
+
+Beyond the stages above, this workspace adds a few customisations in `bridge-docs\bridge-overrides\`:
+
+- **Workflow profile** — when you start a feature, AIDLC proposes `bugfix`, `standard` or `full` and you confirm it (or start with `/aidlc bugfix CRB-123`). It sets how much ceremony each stage gets; approval gates are never removed. `workflow-profiles.md`.
+- **Reverse-engineering freshness** — before reusing the shared codebase analysis, AIDLC compares each repo's recorded HEAD with the current one and asks whether to reuse or refresh. `reverse-engineering-freshness.md`.
+- **Brownfield safeguards** — blast radius, a test/build baseline, a post-change comparison and a rollback note. `brownfield-safeguards.md`.
+- **Corner checklist, decision records, construction guardrails** — `requirements-corner-checklist.md`, `design-decision-records.md`, `construction-guardrails.md`.
+
+Release branches live in `looper-code\artifacts\project-structure.md`; the only edit allowed there is the Release Branch column, as a local commit (pushing to `looper-code` is disabled in this workspace). See `workspace-repos.md`.

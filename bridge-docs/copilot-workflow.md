@@ -73,6 +73,12 @@ during Requirements Analysis, the relevant `*.opt-in.md` file needs reading (Loo
 `bridge-docs\bridge-overrides\looper-opt-in.md`, not the vendor path). `requirements-analysis.prompt.md`
 covers this, but the decision still needs recording in `{FEATURE_ROOT}\aidlc-state.md` by hand.
 
+**Profiles and safeguards** — Copilot has no auto-loader for these, so open the relevant file in
+`bridge-docs\bridge-overrides\` yourself at the matching stage: `workflow-profiles.md` (bugfix / standard / full,
+record the choice in `aidlc-state.md`), `reverse-engineering-freshness.md` (before reusing reverse-engineering),
+`brownfield-safeguards.md` (blast radius, test baseline, rollback), `requirements-corner-checklist.md`,
+`design-decision-records.md`, `construction-guardrails.md`.
+
 ## 2. Construction — Path A (AIDLC-native, no Looper)
 
 Use the six stage prompt files above in order. Two things they don't cover on their own:
