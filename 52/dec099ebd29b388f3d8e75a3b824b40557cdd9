@@ -1,0 +1,98 @@
+aidlc-docs/reverse-engineering/technology-stack.md
+  s_88b4ba1a14df23::t_e05635aa365216 1,4-9,12-27,30-35,38-54
+aidlc-docs/reverse-engineering/business-overview.md
+  s_88b4ba1a14df23::t_b3461edfccfa8d 1,3,7-23,28-50,54-60,62-64,66-68,70-72,74-75
+bridge-docs/bridge-overrides/requirements-corner-checklist.md
+  s_f43ce01b98be36::t_7be99aa73f06e7 26-33
+  s_f43ce01b98be36::t_3de200682b43d7 1-25,34-117
+.claude/commands/aidlc.md
+  s_f43ce01b98be36::t_7ccbf41fd79738 22
+  s_f43ce01b98be36::t_2870a1fb734992 13
+bridge-docs/bridge-overrides/brownfield-safeguards.md
+  s_f43ce01b98be36::t_be9a4a038e7162 1-60
+.claude/settings.json
+  s_88b4ba1a14df23::t_e4bb2c23d56fd0 20
+  s_88b4ba1a14df23::t_1a5005d8d497b1 9
+aidlc-docs/reverse-engineering/reverse-engineering-timestamp.md
+  s_88b4ba1a14df23::t_7294c70dea7c35 3-6,8,10-16,18,20-24,26-34
+bridge-docs/bridge-overrides/reverse-engineering-freshness.md
+  s_f43ce01b98be36::t_7dd12f23cf54e1 1-54
+aidlc-docs/reverse-engineering/code-structure.md
+  s_88b4ba1a14df23::t_47b59958a9517b 1,3,5,7,9-77,81-84,86-89,91-94,96-99,101-104,106-109,113-116,118-121,124-141
+aidlc-docs/reverse-engineering/api-documentation.md
+  s_88b4ba1a14df23::t_b3ca04dd3deed1 1,3,5,7-8,10-22,24,26-27,29,31-32,34,36,38-74
+aidlc-docs/reverse-engineering/dependencies.md
+  s_88b4ba1a14df23::t_354f445fdab51b 1-22,25-92
+CLAUDE.md
+  s_f43ce01b98be36::t_40cd0b8e6a2e5b 425
+  s_f43ce01b98be36::t_a57bacef93fe29 617-622
+  s_f43ce01b98be36::t_ac6fd58ca15290 416
+  s_f43ce01b98be36::t_5070441cee5653 424
+  s_f43ce01b98be36::t_4f0e3dfc1b20fc 402
+  s_f43ce01b98be36::t_f043ea855b1eba 188,190-193,196
+  s_f43ce01b98be36::t_7a331cbac9a1cf 31-33,309
+  s_f43ce01b98be36::t_657197e01edd51 194-195
+  s_f43ce01b98be36::t_df6a4670296d79 324
+  s_f43ce01b98be36::t_bb6ed3fdcb56a6 409
+  s_f43ce01b98be36::t_f717a5c4bfc12f 308,310,312
+  s_f43ce01b98be36::t_97fa3095680065 434
+  s_f43ce01b98be36::t_d6740bba85f5a5 518
+  s_f43ce01b98be36::t_365c4bff558eb9 381
+  s_f43ce01b98be36::t_393dd0322c491d 34-36
+  s_f43ce01b98be36::t_519d1572d10d41 517
+  s_f43ce01b98be36::t_23d77347da9560 595
+  s_f43ce01b98be36::t_f48d59175b90db 556
+  s_f43ce01b98be36::t_7e00c736ae5fe7 161,163
+  s_f43ce01b98be36::t_b32e375f04351f 338
+  s_f43ce01b98be36::t_58f1566606c04a 345
+  s_f43ce01b98be36::t_bde5845b9e1695 435
+  s_f43ce01b98be36::t_0445d92dea8910 189
+  s_f43ce01b98be36::t_799877d59711a1 623-626
+aidlc-docs/reverse-engineering/component-inventory.md
+  s_88b4ba1a14df23::t_6e4921556d3cc3 1-40,43-48
+bridge-docs/bridge-config.md
+  s_88b4ba1a14df23::t_6d8e21c794a701 18
+  s_f43ce01b98be36::t_c7c224c7fdc9b5 44
+  s_f43ce01b98be36::t_af0865ad3ef7cf 8
+bridge-docs/bridge-overrides/workflow-profiles.md
+  s_f43ce01b98be36::t_aa559d7467b3e4 25-27,29
+  s_f43ce01b98be36::t_d1664d26991fcc 1-24,28,30-58
+bridge-docs/bridge-overrides/design-decision-records.md
+  s_f43ce01b98be36::t_191b36ccca13d0 1-50
+aidlc-docs/reverse-engineering/architecture.md
+  s_88b4ba1a14df23::t_6feb16da93513e 1,3,7,11-44,49-53,55-59,61-63,65-67,69-71,73-74,76-110,112,114-116,120-122
+bridge-docs/bridge-overrides/construction-guardrails.md
+  s_f43ce01b98be36::t_017bc559ab0ca9 1-40
+  s_f43ce01b98be36::t_8581cc397cb3d0 41
+aidlc-docs/reverse-engineering/code-quality-assessment.md
+  s_88b4ba1a14df23::t_52dcfb9ed0a59b 1,3,6-12,15-18,22-36,39-54
+aidlc-docs/knowledge-base/index.md
+  s_f43ce01b98be36::t_15c1d54fe474f9 4,10,16,22,28,34
+  s_88b4ba1a14df23::t_f963f101298285 5
+looper-code
+  s_88b4ba1a14df23::t_48e999ea1da4a4 1
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "52dec099ebd29b388f3d8e75a3b824b40557cdd9",
+  "prompts": {},
+  "sessions": {
+    "s_88b4ba1a14df23": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "f16fb3b5-2cac-43af-b3be-f7c8a781e8f2",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Pravin Narkhede <pravin.narkhede@definelabs.com>"
+    },
+    "s_f43ce01b98be36": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8478c52e-d497-4182-8c4f-5615a5b66e2f",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Pravin Narkhede <pravin.narkhede@definelabs.com>"
+    }
+  }
+}
