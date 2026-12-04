@@ -1,0 +1,38 @@
+.claude/hooks/looper-session-hook.ps1
+  s_f43ce01b98be36::t_d2337d627f4198 203
+  s_f43ce01b98be36::t_e5e606b0cad993 2,4-10,18,22-27,49,126,175,213-214
+  s_f43ce01b98be36::t_75e14e47420af0 11
+  s_f43ce01b98be36::t_071ec425de637e 166-167
+  s_f43ce01b98be36::t_537203dce2c7fe 146-147
+  s_f43ce01b98be36::t_2b07858d44cd4d 143
+  s_f43ce01b98be36::t_1ef0df1c821d6e 184-188
+  s_f43ce01b98be36::t_569d4e5d8904bf 13-14,17
+  s_f43ce01b98be36::t_0ae610048df570 150
+  s_f43ce01b98be36::t_d3824e6e12c6cd 15-16
+  s_f43ce01b98be36::t_01e08ad8a6cdc6 65-69,71-72,75-90,92-100,104-119
+  s_f43ce01b98be36::t_d744553ca799b6 50-54
+  s_f43ce01b98be36::t_e3157a970e0b20 12
+  s_f43ce01b98be36::t_0a02df6399921f 120
+.claude/settings.json
+  s_f43ce01b98be36::t_c8cd640501285c 9
+SETUP.md
+  s_f43ce01b98be36::t_2123477527a80c 121
+CLAUDE.md
+  s_f43ce01b98be36::t_6874e5d398bdaa 43
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "0359feeb26e7c9c53c3ed8a9a927e3b75b8e2307",
+  "prompts": {},
+  "sessions": {
+    "s_f43ce01b98be36": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8478c52e-d497-4182-8c4f-5615a5b66e2f",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Pravin Narkhede <pravin.narkhede@definelabs.com>"
+    }
+  }
+}
