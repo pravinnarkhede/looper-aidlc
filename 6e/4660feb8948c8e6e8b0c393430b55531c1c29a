@@ -1,0 +1,29 @@
+.claude/hooks/looper-session-hook.ps1
+  s_f43ce01b98be36::t_50748ee451ed6b 21-22
+  s_f43ce01b98be36::t_74c1afb48627ff 220-222
+  s_f43ce01b98be36::t_7d8e3c2ce4e739 83
+  s_f43ce01b98be36::t_b32ee2a497476d 18-20
+  s_f43ce01b98be36::t_b1bcc52a0a1149 49-67
+bridge-docs/copilot-workflow.md
+  s_f43ce01b98be36::t_87124bf646bafa 106-113
+.github/prompts/knowledge-base-update.prompt.md
+  s_f43ce01b98be36::t_eddd57b903af9c 29
+.github/copilot-instructions.md
+  s_f43ce01b98be36::t_8cd35ad8a9150c 46-49
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "6e4660feb8948c8e6e8b0c393430b55531c1c29a",
+  "prompts": {},
+  "sessions": {
+    "s_f43ce01b98be36": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8478c52e-d497-4182-8c4f-5615a5b66e2f",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "Pravin Narkhede <pravin.narkhede@definelabs.com>"
+    }
+  }
+}
