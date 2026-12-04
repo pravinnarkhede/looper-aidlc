@@ -1,0 +1,21 @@
+.github/prompts/aidlc.prompt.md
+  s_f43ce01b98be36::t_bacad8f4d1d9cd 15
+  s_f43ce01b98be36::t_692cfa5e784487 22-31
+  s_f43ce01b98be36::t_485c6e0f2f22e6 32
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "7b60a208d21a3e265a8868e8d20a5914b197583e",
+  "prompts": {},
+  "sessions": {
+    "s_f43ce01b98be36": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8478c52e-d497-4182-8c4f-5615a5b66e2f",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Pravin Narkhede <pravin.narkhede@definelabs.com>"
+    }
+  }
+}
