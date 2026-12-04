@@ -63,6 +63,7 @@
                                      "PowerShell(Uninstall-Module*)"
                                  ],
                         "ask":  [
+                                    "Bash(git push*)",
                                     "Bash(git rebase*)",
                                     "Bash(git branch -d *)",
                                     "Bash(git remote remove*)",

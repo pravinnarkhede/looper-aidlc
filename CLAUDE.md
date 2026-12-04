@@ -54,41 +54,33 @@ Update this file whenever a feature is created or its unit status changes.
 
 ---
 
-## MANDATORY: Plan Publishing (Shared Repos)
+## MANDATORY: Plan Publishing (Workspace Repo)
 
-**Plans are never left only on one machine.** AIDLC docs and RePIT plans are mirrored into their own shared git repos — never the project repo(s) being worked on — so any teammate can pull the plan and resume the task on their own machine. Cloned project repos (`golfler_asp_2`, etc.) are the one thing that stays local-only inside a task-workspace folder — they already push to their own remotes per phase/unit.
+**Plans are never left only on one machine.** AIDLC docs, the knowledge base and RePIT plans are tracked in **this workspace's own git repo** (see `.gitignore`: `aidlc-docs\`, `RePIT-AIDLC-*\*.md`, `AIDLC-*\`, `bridge-docs\`, `CLAUDE.md`, `.claude\`), so a teammate can pull the branch and resume on their own machine. Cloned project repos (`golfler_asp_2`, etc.) are the one thing that stays local-only inside a task-workspace folder — they are gitignored and push to their own remotes per phase/unit. Nothing is published to `looper-code` (its push URL is disabled in this workspace) or to a separate `aidlc-docs` repo.
 
-**Repos:**
-| Content | Shared repo | Branch | Path inside repo |
-|---|---|---|---|
-| AIDLC docs | `git@bitbucket.org:definelabs/aidlc-docs.git` | `aidlc-docs/{feature-name}` | `{feature-name}\` (same layout as `aidlc-docs\{feature-name}\`) |
-| Knowledge base (shared, cross-feature) | `git@bitbucket.org:definelabs/aidlc-docs.git` (same repo as AIDLC docs, separate branch) | `aidlc-docs/knowledge-base` | `knowledge-base\` (same layout as `aidlc-docs\knowledge-base\`) |
-| RePIT plan | `git@bitbucket.org:definelabs/looper-code.git` (already cloned at `looper-code\`) | `repits/{repit-folder-name}` | `repits\{repit-folder-name}\` |
+**What is committed, and where:**
+| Content | Path in this repo | Branch |
+|---|---|---|
+| AIDLC docs | `aidlc-docs\{feature-name}\` | `aidlc-docs/{feature-name}` (one branch per feature, in this workspace repo) |
+| Reverse engineering (shared) | `aidlc-docs\reverse-engineering\` | the branch of the feature that produced/refreshed it |
+| Knowledge base (shared, cross-feature) | `aidlc-docs\knowledge-base\` | the branch of the feature that triggered the update |
+| RePIT plan | `RePIT-AIDLC-{feature-name}-E1\RePIT-AIDLC-{feature-name}-E1.md` (the `.md` at the task-workspace root only) | `aidlc-docs/{feature-name}` |
 
-`{repit-folder-name}` is the exact task-workspace folder name (e.g. `RePIT-AIDLC-{feature-name}-E1` for Path B, or the RePIT name Looper generated directly). Using the identical folder name in both places means the same folder that lives at the workspace root also exists inside the shared repo — no renaming, no translation.
+**When to commit (and push):**
+- **AIDLC**: after every Inception stage is approved, and after every Construction unit-status change in `bridge-docs\bridge-config.md` — commit `aidlc-docs\{feature-name}\` together with the `bridge-config.md` row.
+- **Knowledge base**: after every run of the `knowledge-base-builder` agent (see [Knowledge Base](#mandatory-knowledge-base)) — commit `aidlc-docs\knowledge-base\`. Merge conflicts in it are textual: keep both sides' sections, never discard one.
+- **RePIT (Path B / Looper)**: after `/looper-plan` creates or updates the RePIT, and after each phase completes in `/looper-implement` — commit the RePIT `.md`.
+- **Never** commit the cloned project repos (`golfler_asp_2`, `sgs-cts-angular`, etc.) or anything under `looper-code-artifacts\stable-codebase\`; the `.gitignore` already excludes them — do not override it.
 
-**Setup (first use in this workspace):**
-- If `aidlc-docs\` is not already a git repo, do NOT `git init` a fresh history over existing content. Clone `git@bitbucket.org:definelabs/aidlc-docs.git` to a temp path, create/checkout an orphan-safe feature branch, copy the existing local `aidlc-docs\` content in on top, then replace the local folder with that clone (preserving `.git\`). Confirm with the user before doing this migration, and before any push.
+**Committing is routine; pushing is a shared-system action.** Commit locally as above. Confirm with the user before the first push of a new branch, and before any push the user has not already approved for this feature. `.claude\settings.json` asks for confirmation on every `git push*` and denies force-push, `--delete`, and `--mirror`. **Never force-push.** If a push fails after one retry (network, auth, remote down), do not block the session: tell the user the work is committed locally and not yet pushed, then continue.
 
-**When to publish:**
-- **AIDLC**: after every Inception stage is approved, and after every Construction unit-status change in `bridge-docs\bridge-config.md` — commit `aidlc-docs\{feature-name}\` on branch `aidlc-docs/{feature-name}` and push.
-- **Knowledge base**: after every run of the `knowledge-base-builder` agent (see [Knowledge Base](#mandatory-knowledge-base)) — commit `aidlc-docs\knowledge-base\` on branch `aidlc-docs/knowledge-base` and push. This is what makes the knowledge base actually useful to teammates on another machine, not just local to whoever's session built it.
-- **RePIT (Path B / Looper)**: after `/looper-plan` creates or updates the RePIT, and after each phase completes in `/looper-implement` — copy/update `{repit-folder-name}\{repit-folder-name}.md` into `looper-code\repits\{repit-folder-name}\`, commit on branch `repits/{repit-folder-name}`, and push.
-- **Never** push the cloned project repos (`golfler_asp_2`, `sgs-cts-angular`, etc.) as part of any of the above — they are excluded (`.gitignore` them inside `looper-code\repits\{repit-folder-name}\` if ever cloned there by mistake).
-
-**Pushing is a shared-system action** — confirm with the user before the first push of a new branch, per the risky-actions guidance. Routine same-branch pushes for an already-confirmed feature don't need to be re-confirmed every time unless the user asks otherwise.
-
-**`aidlc-docs/knowledge-base` is contended — every feature/session pushes to it, unlike the per-feature branches.** Before pushing to it:
-1. `git fetch origin aidlc-docs/knowledge-base` then `git merge origin/aidlc-docs/knowledge-base` (or rebase) before pushing your own commit — never push straight without syncing first.
-2. If the merge/rebase produces a conflict, resolve it by combining both sides' content (this branch only ever gains Markdown sections — a conflict almost always means two sessions added different sections to the same file, which is a textual merge, not a real conflict of intent). Never resolve by discarding one side.
-3. **Never force-push this branch** (the workspace's `.claude\settings.json` permission deny-list already blocks `git push --force*`/`-f` workspace-wide as a backstop, but treat it as a hard rule regardless).
-4. If push still fails after one retry (network issue, auth issue, remote down): don't block the session on it. Tell the user the knowledge base update is saved locally at `aidlc-docs\knowledge-base\` but not yet pushed, and that `/knowledge-base-update` (or a plain retry) can re-attempt the push later — then continue the workflow.
-
-**To resume on another machine**: pull the relevant branches (`aidlc-docs/{feature-name}` from `aidlc-docs`, `aidlc-docs/knowledge-base` from the same repo, and/or `repits/{repit-folder-name}` from `looper-code`), place each folder at the workspace root under its original name (`aidlc-docs\{feature-name}\`, `aidlc-docs\knowledge-base\`), then re-clone the project repos listed in `construction\repo-setup.md` (Path A) or the RePIT's repo list (Path B) as siblings — same as Repo Setup / Step 1 of the Bridge Handoff Protocol describe for a fresh run.
+**To resume on another machine**: pull the feature's branch of this workspace repo (it contains `aidlc-docs\{feature-name}\`, `aidlc-docs\knowledge-base\`, the RePIT `.md`, `bridge-docs\`), then re-clone the project repos listed in `construction\repo-setup.md` (Path A) or the RePIT's repo list (Path B) as siblings inside the task-workspace folder — same as Repo Setup / Step 1 of the Bridge Handoff Protocol describe for a fresh run.
 
 ### Reclaiming disk: deleting a task-workspace repo clone locally (same machine)
 
 Project repo clones inside a task workspace (`AIDLC-{feature-name}\{repo}\`, `RePIT-AIDLC-{feature-name}-E1\{repo}\`) are disposable **once every commit in them is verifiably on the remote** — the RePIT and `bridge-docs\bridge-config.md` already record which branch to re-clone, so the clone itself carries no information that isn't reconstructible. This lets many tickets be worked in parallel without the clones filling the disk — delete finished ones, re-clone on resume.
+
+**The agent does not delete clones itself.** `.claude\settings.json` denies `PowerShell(Remove-Item*)` on purpose. After running the verification below, report per repo "safe to delete" (with the verified hashes) or "not safe", and let the user delete the folder. Do not route around the deny rule with another shell command.
 
 **Never delete a clone on the strength of a RePIT checklist `[x]` alone.** A checked "Push" task is the agent's claim, not a verified fact — it can be wrong (a push step can be marked done and never actually reach the remote). Before deleting `<task-workspace>\{repo}\`, verify directly against the remote, per repo:
 ```
@@ -260,7 +252,7 @@ At the start of every new workflow, display the welcome message from `.aidlc-rul
 **Owner**: the `knowledge-base-builder` agent (`.claude\agents\knowledge-base-builder.md`). It reads AIDLC/Looper artifacts, extracts the *meaning* (not raw copies), and merges it into Markdown files with frontmatter under `aidlc-docs\knowledge-base\` (`index.md`, `business-logic\{domain}.md`, `flows\{flow-name}.md`, `decisions\{feature-name}.md`). For Construction/Looper triggers it also reads the read-only `git diff` of that unit's/phase's commits in the changed repos, since business logic sometimes lands in code without the plan doc being updated.
 
 **Automatic triggers** — invoke the `knowledge-base-builder` agent:
-- After every approved Inception stage (same point where `aidlc-docs\{feature-name}\` is published — see [Plan Publishing](#mandatory-plan-publishing-shared-repos))
+- After every approved Inception stage (same point where `aidlc-docs\{feature-name}\` is published — see [Plan Publishing](#mandatory-plan-publishing-workspace-repo))
 - After every Construction unit-status change (Path A) or Looper phase completion (Path B) — same point where `bridge-docs\bridge-config.md` is updated
 
 **On-demand**: `/knowledge-base-update` — full or partial backfill, safe to re-run (merges, never duplicates).
@@ -352,7 +344,7 @@ Load and execute `inception\units-generation.md`.
 Output: `{FEATURE_ROOT}\inception\units-generation\`
 **Wait for explicit approval before proceeding.**
 
-**After every Inception stage approval**: publish `aidlc-docs\{feature-name}\` per [Plan Publishing](#mandatory-plan-publishing-shared-repos), and invoke the `knowledge-base-builder` agent per [Knowledge Base](#mandatory-knowledge-base).
+**After every Inception stage approval**: publish `aidlc-docs\{feature-name}\` per [Plan Publishing](#mandatory-plan-publishing-workspace-repo), and invoke the `knowledge-base-builder` agent per [Knowledge Base](#mandatory-knowledge-base).
 
 **Inception → Construction trigger**: When the user approves the final Inception stage output, the Construction phase begins.
 
@@ -504,7 +496,7 @@ AIDLC design artifacts will be passed as context to /looper-plan.
 Ready to start /looper-plan? (yes)
 ```
 
-**Note**: Steps 4 and 5 below produce/update the RePIT — publish it per [Plan Publishing](#mandatory-plan-publishing-shared-repos) each time (RePIT created, and after each phase completes), never into the project repo(s).
+**Note**: Steps 4 and 5 below produce/update the RePIT — publish it per [Plan Publishing](#mandatory-plan-publishing-workspace-repo) each time (RePIT created, and after each phase completes), never into the project repo(s).
 
 ### Step 4 — Run /looper-plan for the entire feature
 
@@ -600,7 +592,7 @@ Currently a placeholder for future deployment and monitoring workflows.
 
 These require restructuring live shared infrastructure (the `aidlc-docs`/`looper-code` Bitbucket repos, or the per-feature clone strategy) — deliberately not changed silently here. Flag to the user before acting on either:
 
-- **Branch-per-feature in `aidlc-docs` doesn't scale for discoverability.** Every feature's docs live on their own permanently-diverging branch (`aidlc-docs/{feature-name}`) that never merges to `main`. At dozens of features, the repo's default branch shows nothing, and finding a feature's docs requires already knowing its branch name. A folder-per-feature layout on `main` (normal commits/PRs) would keep the repo browsable. The shared `aidlc-docs/knowledge-base` branch is a further mismatch — it's continuously-updated shared content riding alongside orphan per-feature branches built for a different lifecycle.
+- **Branch-per-feature in this workspace repo doesn't scale for discoverability.** Every feature's docs live on their own permanently-diverging branch (`aidlc-docs/{feature-name}`) that never merges to `main`. At dozens of features, the repo's default branch shows nothing, and finding a feature's docs requires already knowing its branch name. A folder-per-feature layout on `main` (normal commits/PRs) would keep the repo browsable. The shared `aidlc-docs\knowledge-base\` content is a further mismatch — it is continuously updated but only reaches teammates through whichever feature branch last touched it.
 - **Every feature does a full fresh clone of every affected repo.** `AIDLC-{feature-name}\` and `RePIT-AIDLC-{feature-name}-E1\` each get their own complete clone of e.g. `golfler_asp_2`, `golfler_pos_2`, etc. With many concurrent features this multiplies disk usage. A shared local object cache with `git worktree` per feature branch (clone once, worktree per feature) would avoid the duplication, but changes how Repo Setup / Bridge Handoff Step 1 resolve repos.
 
 ---
