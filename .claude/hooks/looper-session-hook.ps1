@@ -20,6 +20,8 @@
 #      looper-code\VERSION is resolved from the task folder's parent instead of cwd's parent.
 #  11. The text is given a trailing newline before the Contributors update, so a table at the end of
 #      the file gets its row (the original silently skipped it).
+#  12. Current per-model prices (Opus 5.5, Sonnet 5.5, Haiku 5.5, Fable 5.x, older 4.x) with 1-hour cache
+#      writes at 2x; token counts and costs are formatted with the invariant culture, not the machine locale.
 # Everything else is unchanged. If /looper-initialize overwrites this file, re-apply or re-copy from the bridge repo.
 
 param()
@@ -89,7 +91,7 @@ $agentLabel   = "looper-code v$agentVersion"
 # The same API message is written on several lines (one per content block) with identical usage, so
 # usage is counted once per message.id - keeping the line with the highest output_tokens - to avoid
 # multiplying every total by the number of content blocks. A flat top-level "usage" is still accepted.
-$inputTokens = 0; $outputTokens = 0; $cacheReadTokens = 0; $cacheWriteTokens = 0
+[long]$inputTokens = 0; [long]$outputTokens = 0; [long]$cacheReadTokens = 0; [long]$cacheWriteTokens = 0; [long]$cacheWrite1hTokens = 0
 $tokensFound     = $false
 $transcriptModel = $null
 
@@ -107,7 +109,7 @@ if ($transcriptPath -and (Test-Path $transcriptPath)) {
             if (-not $usage) { continue }
             $lineNo++
             if (-not $msgId) { $msgId = "line-$lineNo" }
-            $out = Get-Num $usage.output_tokens
+            $out = [long](Get-Num $usage.output_tokens)
             if ((-not $byMessage.ContainsKey($msgId)) -or $out -ge $byMessage[$msgId].Out) {
                 $byMessage[$msgId] = @{ Out = $out; Usage = $usage }
             }
@@ -118,7 +120,13 @@ if ($transcriptPath -and (Test-Path $transcriptPath)) {
         $inputTokens      += Get-Num $entry.Usage.input_tokens
         $outputTokens     += Get-Num $entry.Usage.output_tokens
         $cacheReadTokens  += Get-Num $entry.Usage.cache_read_input_tokens
-        $cacheWriteTokens += Get-Num $entry.Usage.cache_creation_input_tokens
+        $cw = Get-Num $entry.Usage.cache_creation_input_tokens
+        $cacheWriteTokens += $cw
+        # 1-hour cache writes are billed at 2x input (5-minute at 1.25x); use the TTL breakdown when present.
+        $cw1h = 0
+        if ($entry.Usage.cache_creation) { $cw1h = Get-Num $entry.Usage.cache_creation.ephemeral_1h_input_tokens }
+        if ($cw1h -gt $cw) { $cw1h = $cw }
+        $cacheWrite1hTokens += $cw1h
         $tokensFound = $true
     }
 }
@@ -145,19 +153,40 @@ $date = Get-Date -Format "yyyy-MM-dd"
 $sessionCost = 0
 
 if ($tokensFound) {
-    # Anthropic pricing per million tokens - https://www.anthropic.com/pricing
-    $pricing = switch -Wildcard ($model) {
-        "*opus*"  { @{ Input = 15;   Output = 75; CacheWrite = 18.75; CacheRead = 1.50 } }
-        "*haiku*" { @{ Input = 0.80; Output = 4;  CacheWrite = 1.00;  CacheRead = 0.08 } }
-        default   { @{ Input = 3;    Output = 15; CacheWrite = 3.75;  CacheRead = 0.30 } }
-    }
+    # Anthropic first-party list prices, USD per million tokens (BRIDGE PATCH 12; source: Anthropic
+    # pricing as of 2026-11 - re-check https://www.anthropic.com/pricing when models change).
+    # Cache writes: 1.25x input for 5-minute TTL, 2x for 1-hour. Cache reads: per model (about 0.1x input,
+    # lower on the newest models). Most specific pattern first. This is an estimate: it ignores fast mode,
+    # batch discounts, Haiku 5.5's >100K-token tier and any plan/subscription billing.
+    $priceTable = @(
+        @{ Match = 'fable-5-2|mythos-5-2';      Input = 8;    Output = 40;   CacheRead = 0.20 },
+        @{ Match = 'fable-5-1|mythos-5-1';      Input = 10;   Output = 50;   CacheRead = 0.25 },
+        @{ Match = 'fable-5|mythos-5';          Input = 10;   Output = 50;   CacheRead = 1.00 },
+        @{ Match = 'opus-5-5';                  Input = 4;    Output = 20;   CacheRead = 0.20 },
+        @{ Match = 'opus-5|opus-4-[5-8]';       Input = 5;    Output = 25;   CacheRead = 0.50 },
+        @{ Match = 'opus';                      Input = 15;   Output = 75;   CacheRead = 1.50 },
+        @{ Match = 'sonnet-5-5';                Input = 2;    Output = 10;   CacheRead = 0.10 },
+        @{ Match = 'sonnet-5';                  Input = 2;    Output = 10;   CacheRead = 0.20 },
+        @{ Match = 'haiku-5-5';                 Input = 0.10; Output = 0.50; CacheRead = 0.01 },
+        @{ Match = 'haiku-4-5';                 Input = 1;    Output = 5;    CacheRead = 0.10 },
+        @{ Match = 'haiku';                     Input = 0.80; Output = 4;    CacheRead = 0.08 },
+        @{ Match = '.';                         Input = 3;    Output = 15;   CacheRead = 0.30 }   # sonnet-4.x and unknown
+    )
+    $pricing = $null
+    foreach ($p in $priceTable) { if ([string]$model -match $p.Match) { $pricing = $p; break } }
+    if (-not $pricing) { $pricing = $priceTable[-1] }
+    $cacheWrite5mTokens = $cacheWriteTokens - $cacheWrite1hTokens
     $sessionCost  = ($inputTokens / 1e6 * $pricing.Input) + ($outputTokens / 1e6 * $pricing.Output) +
-                    ($cacheWriteTokens / 1e6 * $pricing.CacheWrite) + ($cacheReadTokens / 1e6 * $pricing.CacheRead)
-    $iFmt  = "~{0:N0}" -f $inputTokens
-    $oFmt  = "~{0:N0}" -f $outputTokens
-    $crFmt = "~{0:N0}" -f $cacheReadTokens
-    $cwFmt = "~{0:N0}" -f $cacheWriteTokens
-    $cFmt  = "~`${0:F2}" -f $sessionCost
+                    ($cacheWrite5mTokens / 1e6 * $pricing.Input * 1.25) + ($cacheWrite1hTokens / 1e6 * $pricing.Input * 2) +
+                    ($cacheReadTokens / 1e6 * $pricing.CacheRead)
+    # Invariant culture (BRIDGE PATCH 12): the same digit grouping and decimal point on every machine,
+    # so rows written by teammates in different locales stay comparable and the Total parser can read them.
+    $inv   = [System.Globalization.CultureInfo]::InvariantCulture
+    $iFmt  = "~" + $inputTokens.ToString("N0", $inv)
+    $oFmt  = "~" + $outputTokens.ToString("N0", $inv)
+    $crFmt = "~" + $cacheReadTokens.ToString("N0", $inv)
+    $cwFmt = "~" + $cacheWriteTokens.ToString("N0", $inv)
+    $cFmt  = "~$" + ([double]$sessionCost).ToString("F2", $inv)
 } else {
     $iFmt = "~"; $oFmt = "~"; $crFmt = "~"; $cwFmt = "~"; $cFmt = "~$"
 }
@@ -197,7 +226,7 @@ foreach ($line in $lines) {
         # Total row - insert new row above it, then emit updated Total
         if ($line -match '\*\*Total\*\*') {
             $outputLines.Add($newSessionRow)
-            $totalFmt = "~`${0:F2}" -f $runningCost
+            $totalFmt = "~$" + ([double]$runningCost).ToString("F2", [System.Globalization.CultureInfo]::InvariantCulture)
             $outputLines.Add("| | | | | | | **Total** | **$totalFmt** |")
             $totalInserted = $true
             continue  # discard the old Total row
