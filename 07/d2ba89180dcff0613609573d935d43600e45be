@@ -1,0 +1,19 @@
+.claude/hooks/knowledge-base-reminder-hook.ps1
+  s_f43ce01b98be36::t_a989eb28f4a7c4 2,8,10-20,36-64,66-69
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "07d2ba89180dcff0613609573d935d43600e45be",
+  "prompts": {},
+  "sessions": {
+    "s_f43ce01b98be36": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "8478c52e-d497-4182-8c4f-5615a5b66e2f",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "Pravin Narkhede <pravin.narkhede@definelabs.com>"
+    }
+  }
+}
